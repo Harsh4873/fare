@@ -280,6 +280,15 @@ p {
   padding-top: 24px;
 }
 
+.sidebar-docs-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--text-faint);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .app-main {
   min-width: 0;
 }
@@ -1602,6 +1611,12 @@ p {
   color: var(--text-faint);
   font-size: 11px;
   line-height: 1.55;
+}
+
+.fine-print a {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .date-toolbar {
