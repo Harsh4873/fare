@@ -559,7 +559,7 @@ function ProfileView({ state, store, sync, onToast }: { state: FareState; store:
           <div><Archive /><strong>Immutable diary</strong><span>External food updates and saved-food edits never rewrite past entries.</span></div>
           <div><CloudOff /><strong>Local first</strong><span>Logging works offline; pending changes reconcile after reconnecting.</span></div>
         </div>
-        <p className="fine-print">Generic foods come from USDA FoodData Central (public domain). Packaged-food data comes from Open Food Facts under its database/content licenses and may be incomplete. Compare community data with the package label. Fare provides tracking tools, not medical advice.</p>
+        <p className="fine-print">Generic foods come from USDA FoodData Central (public domain). Packaged-food data comes from Open Food Facts under its database/content licenses and may be incomplete. Compare community data with the package label. Fare provides tracking tools, not medical advice. <a href={`${import.meta.env.BASE_URL}documentation/`}>How Fare works (docs)</a></p>
       </Panel>
     </div>
   );
@@ -642,7 +642,7 @@ export default function App() {
       <aside className="app-sidebar">
         <a href="#today" className="app-brand"><BrandMark size={46} decorative /><span><strong>Fare</strong><small>harsh.bet / fare</small></span></a>
         <nav className="app-nav" aria-label="Fare views"><span className="app-nav__label">Your log</span>{NAVIGATION.map(({ id, label, icon: Icon }) => <a href={`#${id}`} key={id} className={`app-nav__item${route === id ? ' is-active' : ''}`} aria-current={route === id ? 'page' : undefined}><Icon /><span>{label}</span></a>)}</nav>
-        <div className="app-sidebar__footer"><SyncPill sync={sync} onClick={() => setRoute('profile')} /><p>Local first. Private sync when you choose.</p></div>
+        <div className="app-sidebar__footer"><SyncPill sync={sync} onClick={() => setRoute('profile')} /><p>Local first. Private sync when you choose.</p><a className="sidebar-docs-link" href={`${import.meta.env.BASE_URL}documentation/`}>Docs</a></div>
       </aside>
       <main className="app-main">
         {store.storageError && <div className="notice notice--warning" role="alert"><div><strong>Changes are not saved on this device.</strong><p>Keep this tab open. Free some browser storage, then retry, or export a backup of your current diary.</p><div className="data-actions"><button type="button" className="button button--secondary" onClick={store.retryPersistence} disabled={store.storageStatus === 'saving'}>{store.storageStatus === 'saving' ? 'Retrying…' : 'Retry saving'}</button><button type="button" className="button button--outline" onClick={() => downloadFile(`fare-backup-${toDateKey(new Date())}.json`, 'application/json', JSON.stringify(state, null, 2))}><Download /> Export backup</button></div></div></div>}
