@@ -186,7 +186,7 @@ function NutritionLine({ nutrition }: { nutrition: Nutrition }) {
 function ProvenanceNote({ provenance }: { provenance: NutritionProvenance }) {
   return (
     <details className="food-source-details">
-      <summary>Nutrition details · {qualityLabel(provenance.dataQuality)}</summary>
+      <summary>Nutrition details, {qualityLabel(provenance.dataQuality)}</summary>
       <div style={compactStack}>
         <span>{provenance.providerName}</span>
         {provenance.warnings.map((warning) => <p key={warning} style={muted}>{warning}</p>)}
@@ -218,10 +218,10 @@ function FoodResult({
       <div>
         <div className="food-result__name">{name}</div>
         <div className="food-result__brand">
-          {[brand, servingLabel, detail].filter(Boolean).join(' · ')}
+          {[brand, servingLabel, detail].filter(Boolean).join(', ')}
         </div>
         <NutritionLine nutrition={nutrition} />
-        <span className="food-result__source">{provenance.providerName}{provenance.dataQuality === 'partial' || provenance.dataQuality === 'insufficient' ? ' · Partial nutrition' : ''}</span>
+        <span className="food-result__source">{provenance.providerName}{provenance.dataQuality === 'partial' || provenance.dataQuality === 'insufficient' ? ', Partial nutrition' : ''}</span>
       </div>
       <div className="food-result__actions">
         <button type="button" className="button button--secondary button--small" aria-label={`Add ${name}`} onClick={onSelect}>
@@ -711,7 +711,7 @@ export function AddFoodSheet({
               <div>
                 <h3 style={{ margin: 0, color: 'var(--text-strong)', fontSize: 20 }}>{selectedName}</h3>
                 <p style={{ ...muted, marginTop: 3 }}>
-                  {[selectedBrand, selectedServing.label].filter(Boolean).join(' · ')}
+                  {[selectedBrand, selectedServing.label].filter(Boolean).join(', ')}
                 </p>
               </div>
               <ServingAmount
@@ -860,7 +860,7 @@ export function AddFoodSheet({
                         <button type="button" key={candidate.id} className="restaurant-tile" onClick={() => { setMenuId(candidate.id); setMenuQuery(''); }}>
                           <span className="restaurant-tile__icon"><ChefHat /></span>
                           <strong>{candidate.name}</strong>
-                          <span>{candidate.items.length} items · {servesOfficialData(candidate.items) ? 'official data' : 'typical-dish estimates'}</span>
+                          <span>{candidate.items.length} items, {servesOfficialData(candidate.items) ? 'official data' : 'typical-dish estimates'}</span>
                         </button>
                       ))}
                       <button type="button" className="restaurant-tile restaurant-tile--alt" onClick={() => { setMenuId('pantry'); setMenuQuery(''); }}>
@@ -882,8 +882,8 @@ export function AddFoodSheet({
                           {menuId === 'pantry'
                             ? 'Typical portions from USDA-derived pantry data.'
                             : servesOfficialData(selectedRestaurant?.items ?? [])
-                              ? `Published nutrition guide · checked ${selectedRestaurant?.lastVerified}`
-                              : `Typical-dish estimates · checked ${selectedRestaurant?.lastVerified}`}
+                              ? `Published nutrition guide, checked ${selectedRestaurant?.lastVerified}`
+                              : `Typical-dish estimates, checked ${selectedRestaurant?.lastVerified}`}
                         </p>
                       </div>
                       <SourceBadge
@@ -916,7 +916,7 @@ export function AddFoodSheet({
                             >
                               <span className="picker-item__copy">
                                 <strong>{food.name}</strong>
-                                <span>{food.servingLabel} · {Math.round(food.nutrition.proteinG)} g protein</span>
+                                <span>{food.servingLabel}, {Math.round(food.nutrition.proteinG)} g protein</span>
                               </span>
                               <span className="picker-item__value">{formatMenuKcal(food)} kcal</span>
                               <span className="picker-item__add" aria-hidden="true"><Plus /></span>

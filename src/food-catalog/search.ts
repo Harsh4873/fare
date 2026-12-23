@@ -150,7 +150,7 @@ export function menuFoodToCatalog(food: BreakdownFood): CatalogFood {
     provenance,
     categories: [food.category],
     aliases: food.aliases ?? [],
-    detail: restaurant ? `${restaurant.name} · ${food.category}` : food.category,
+    detail: restaurant ? `${restaurant.name}, ${food.category}` : food.category,
   };
 }
 

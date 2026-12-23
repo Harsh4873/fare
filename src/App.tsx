@@ -269,7 +269,6 @@ function TodayView({ state, store, dateKey, onDateChange, onAdd, onEdit, onToast
             detail={calorieDetail}
           />
           <div className="summary-card__copy">
-            <span className="eyebrow">Daily intake</span>
             <h2>{summary.entryCount ? `${summary.entryCount} item${summary.entryCount === 1 ? '' : 's'} logged` : 'Your plate is open'}</h2>
             <p>{summary.entryCount ? 'Tap a food to adjust its portion.' : 'Start with an Usual, search, or pick a restaurant menu.'}</p>
           </div>
@@ -277,7 +276,7 @@ function TodayView({ state, store, dateKey, onDateChange, onAdd, onEdit, onToast
         <IntakeMacros totals={summary.totals} targets={state.targets} showGoals={showGoals} />
       </Panel>
 
-      {summary.entryCount > 0 ? <p className="diary-hint">Swipe left to delete · Tap ••• to move or repeat</p> : null}
+      {summary.entryCount > 0 ? <p className="diary-hint">Swipe left to delete. Tap ••• to move or repeat.</p> : null}
       <div className="meal-stack">
         {MEALS.map((meal) => {
           const entries = state.entries
@@ -311,8 +310,8 @@ function TodayView({ state, store, dateKey, onDateChange, onAdd, onEdit, onToast
                             <strong className="food-row__title">{entry.snapshot.name}</strong>
                             <span className="food-row__value">{formatNumber(entry.snapshot.nutrition.calories)}<small> kcal</small></span>
                           </span>
-                          <span className="food-row__detail">{entry.snapshot.brand ? `${entry.snapshot.brand} · ` : ''}{formatNumber(entry.snapshot.servings, 2)} × {entry.snapshot.serving.label}</span>
-                          <span className="food-row__detail">{formatNumber(entry.snapshot.nutrition.proteinG)}g protein{entry.note ? ` · ${entry.note}` : ''}</span>
+                          <span className="food-row__detail">{entry.snapshot.brand ? `${entry.snapshot.brand}, ` : ''}{formatNumber(entry.snapshot.servings, 2)} × {entry.snapshot.serving.label}</span>
+                          <span className="food-row__detail">{formatNumber(entry.snapshot.nutrition.proteinG)}g protein{entry.note ? `, ${entry.note}` : ''}</span>
                         </span>
                       </button>
                       <IconButton label={`Actions for ${entry.snapshot.name}`} size="small"
@@ -368,7 +367,7 @@ function HistoryView({ state, onSelectDate }: { state: FareState; onSelectDate: 
   const days = visibleHistoryDateKeys(state.entries, today).map((dateKey) => summarizeDay(state.entries, dateKey));
   return (
     <div className="page page-stack">
-      <SectionHeading size="large" eyebrow="Diary archive" title="History" description="The last three weeks, plus every older day that has a log. A blank day is not zero intake." />
+      <SectionHeading size="large" title="History" description="The last three weeks, plus every older day that has a log. A blank day is not zero intake." />
       <label className="history-jump">
         <span>Open a day</span>
         <input
@@ -421,7 +420,7 @@ function InsightsView({ state, onSelectDate }: { state: FareState; onSelectDate:
 
   return (
     <div className="page page-stack">
-      <SectionHeading size="large" eyebrow="Patterns, not judgment" title="Insights" description="Averages use logged days only. Missing days remain missing, not zero." action={<SegmentedControl value={range} onChange={setRange} label="Insight range" options={[{ value: '7', label: '7 days' }, { value: '30', label: '30 days' }]} size="small" />} />
+      <SectionHeading size="large" title="Insights" description="Averages only count days you logged." action={<SegmentedControl value={range} onChange={setRange} label="Insight range" options={[{ value: '7', label: '7 days' }, { value: '30', label: '30 days' }]} size="small" />} />
       <div className="card-grid card-grid--four">
         <article className="stat-card stat-card--calories"><span className="stat-card__header">Average calories</span><strong className="stat-card__value">{formatNumber(average.calories)}</strong><span className="stat-card__detail">Across {logged.length} logged day{logged.length === 1 ? '' : 's'}</span></article>
         <article className="stat-card stat-card--protein"><span className="stat-card__header">Average protein</span><strong className="stat-card__value">{formatNumber(average.proteinG)} g</strong><span className="stat-card__detail">Logged-day average</span></article>
@@ -506,7 +505,7 @@ function ProfileView({ state, store, sync, onToast }: { state: FareState; store:
 
   return (
     <div className="page page-stack">
-      <SectionHeading size="large" eyebrow="Private by default" title="Profile + data" description="Control targets, appearance, Google sync, and portable backups." />
+      <SectionHeading size="large" title="Profile and data" description="Targets, appearance, sync and backups." />
       <div className="profile-grid">
         <Panel className="profile-card">
           <div className="profile-avatar">{(state.profile.displayName || sync.user?.displayName || sync.user?.email || '?').slice(0, 1).toUpperCase()}</div>
@@ -591,7 +590,7 @@ function EntryEditor({ entry, store, onClose }: { entry: FoodEntry | null; store
 
 function Onboarding({ state, store }: { state: FareState; store: FareStore }) {
   const [name, setName] = useState(state.profile.displayName);
-  return <Modal open={!state.profile.onboardingComplete} onClose={() => store.updateProfile({ displayName: name.trim(), onboardingComplete: true })} title="Welcome to Fare" description="Food memory that gets faster every time you use it." width="small" footer={<button type="button" className="button button--primary button--full" onClick={() => store.updateProfile({ displayName: name.trim(), onboardingComplete: true })}>Start logging</button>}><div className="onboarding-stack"><BrandMark size={76} /><div><span className="eyebrow">Private + local first</span><h3>Log once. Find it faster next time.</h3><p>Fare puts your Usuals ahead of the public database and preserves every logged nutrition snapshot.</p></div><label className="field"><span className="field__label">What should Fare call you?</span><input className="input" value={name} placeholder="Your name" autoComplete="given-name" onChange={(event) => setName(event.target.value)} /></label><div className="notice notice--warning">Starter targets are placeholders, not recommendations. Review them in Profile whenever you are ready.</div></div></Modal>;
+  return <Modal open={!state.profile.onboardingComplete} onClose={() => store.updateProfile({ displayName: name.trim(), onboardingComplete: true })} title="Welcome to Fare" description="Track calories and macros." width="small" footer={<button type="button" className="button button--primary button--full" onClick={() => store.updateProfile({ displayName: name.trim(), onboardingComplete: true })}>Start logging</button>}><div className="onboarding-stack"><BrandMark size={76} /><div><h3>Foods you log often come up first</h3><p>Your diary keeps the numbers from the day you logged them, even if the food database changes.</p></div><label className="field"><span className="field__label">What should Fare call you?</span><input className="input" value={name} placeholder="Your name" autoComplete="given-name" onChange={(event) => setName(event.target.value)} /></label><div className="notice notice--warning">Starter targets are placeholders, not recommendations. Review them in Profile whenever you are ready.</div></div></Modal>;
 }
 
 export default function App() {
@@ -635,18 +634,18 @@ export default function App() {
   const routeMeta = NAVIGATION.find((item) => item.id === route) ?? NAVIGATION[0];
   const openAdd = (slot: MealSlot = 'snack') => { setDefaultMeal(slot); setAddOpen(true); };
 
-  if (!state) return <div className="loading-screen"><BrandMark size={62} /><LoaderCircle className="spin" /><span>Opening your local food memory…</span></div>;
+  if (!state) return <div className="loading-screen"><BrandMark size={62} /><LoaderCircle className="spin" /><span>Loading…</span></div>;
 
   return (
     <div className="app-shell">
       <aside className="app-sidebar">
-        <a href="#today" className="app-brand"><BrandMark size={46} decorative /><span><strong>Fare</strong><small>harsh.bet / fare</small></span></a>
+        <a href="#today" className="app-brand"><BrandMark size={46} decorative /><span><strong>Fare</strong></span></a>
         <nav className="app-nav" aria-label="Fare views"><span className="app-nav__label">Your log</span>{NAVIGATION.map(({ id, label, icon: Icon }) => <a href={`#${id}`} key={id} className={`app-nav__item${route === id ? ' is-active' : ''}`} aria-current={route === id ? 'page' : undefined}><Icon /><span>{label}</span></a>)}</nav>
-        <div className="app-sidebar__footer"><SyncPill sync={sync} onClick={() => setRoute('profile')} /><p>Local first. Private sync when you choose.</p><a className="sidebar-docs-link" href={`${import.meta.env.BASE_URL}documentation/`}>Docs</a></div>
+        <div className="app-sidebar__footer"><SyncPill sync={sync} onClick={() => setRoute('profile')} /><p>Saved on this device. Sync is optional.</p><a className="sidebar-docs-link" href={`${import.meta.env.BASE_URL}documentation/`}>Docs</a></div>
       </aside>
       <main className="app-main">
         {store.storageError && <div className="notice notice--warning" role="alert"><div><strong>Changes are not saved on this device.</strong><p>Keep this tab open. Free some browser storage, then retry, or export a backup of your current diary.</p><div className="data-actions"><button type="button" className="button button--secondary" onClick={store.retryPersistence} disabled={store.storageStatus === 'saving'}>{store.storageStatus === 'saving' ? 'Retrying…' : 'Retry saving'}</button><button type="button" className="button button--outline" onClick={() => downloadFile(`fare-backup-${toDateKey(new Date())}.json`, 'application/json', JSON.stringify(state, null, 2))}><Download /> Export backup</button></div></div></div>}
-        <header className="app-header"><div><span className="app-header__eyebrow">Fare / {formatDate(dateKey, { month: 'short', day: 'numeric' })}</span><h1 className="app-header__title">{routeMeta.label}</h1></div><div className="app-header__actions"><SyncPill sync={sync} onClick={() => setRoute('profile')} /><button type="button" className="button button--primary" onClick={() => openAdd()}><Plus /> Log food</button></div></header>
+        <header className="app-header"><div><span className="app-header__eyebrow">{formatDate(dateKey, { month: 'short', day: 'numeric' })}</span><h1 className="app-header__title">{routeMeta.label}</h1></div><div className="app-header__actions"><SyncPill sync={sync} onClick={() => setRoute('profile')} /><button type="button" className="button button--primary" onClick={() => openAdd()}><Plus /> Log food</button></div></header>
         {route === 'today' && <TodayView state={state} store={store} dateKey={dateKey} onDateChange={setDateKey} onAdd={openAdd} onEdit={setEditingEntry} onToast={notify} />}
         {route === 'history' && <HistoryView state={state} onSelectDate={(date) => { setDateKey(date); setRoute('today'); }} />}
         {route === 'insights' && <InsightsView state={state} onSelectDate={(date) => { setDateKey(date); setRoute('today'); }} />}

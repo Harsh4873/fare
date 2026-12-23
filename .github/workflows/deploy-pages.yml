@@ -67,7 +67,7 @@ jobs:
           test -f dist/index.html
           test -f dist/favicon.svg
           test -f dist/apple-touch-icon.png
-          test -f dist/social-card.svg
+          test -f dist/social-card.png
           test -f dist/manifest.webmanifest
           test -f dist/sw.js
           test -f dist/icon-192.png
