@@ -1,16 +1,12 @@
-import { type PointerEvent as ReactPointerEvent, useId, useRef } from 'react';
-import type { Nutrition } from '../model';
+import { Minus, Plus } from 'lucide-react';
+import { useId, useState } from 'react';
+import type { Nutrition, Serving } from '../model';
 import { scaleNutrition } from '../nutrition';
 import { cx } from '../ui';
 
 const MIN_DEFAULT = 0.25;
 const MAX_DEFAULT = 6;
 const STEP_DEFAULT = 0.05;
-const START_DEG = 135;
-const SWEEP_DEG = 270;
-const CX = 110;
-const CY = 104;
-const RADIUS = 78;
 
 const FRACTIONS: ReadonlyArray<readonly [number, string]> = [
   [0, ''],
@@ -44,129 +40,100 @@ export function servingNoun(count: number): string {
   return Math.abs(count - 1) < 0.04 ? 'serving' : 'servings';
 }
 
-function polar(angleDeg: number, radius = RADIUS): { x: number; y: number } {
-  const radians = (angleDeg * Math.PI) / 180;
-  return { x: CX + radius * Math.cos(radians), y: CY + radius * Math.sin(radians) };
-}
-
-function arcPath(fromDeg: number, sweepDeg: number): string {
-  const start = polar(fromDeg);
-  const end = polar(fromDeg + sweepDeg);
-  const large = sweepDeg > 180 ? 1 : 0;
-  return `M ${start.x} ${start.y} A ${RADIUS} ${RADIUS} 0 ${large} 1 ${end.x} ${end.y}`;
-}
-
-/** Local SVG coordinates, measured from the arc center rather than the element box. */
-export function servingValueFromLocal(x: number, y: number, min: number, max: number): number {
-  let degrees = (Math.atan2(y, x) * 180) / Math.PI;
-  let relative = degrees - START_DEG;
-  while (relative < 0) relative += 360;
-  while (relative >= 360) relative -= 360;
-  const t = Math.min(1, Math.max(0, relative / SWEEP_DEG));
-  return min + t * (max - min);
-}
-
-function valueFromPointer(svg: SVGSVGElement, clientX: number, clientY: number, min: number, max: number): number | undefined {
-  const matrix = svg.getScreenCTM();
-  if (!matrix) return undefined;
-  const point = svg.createSVGPoint();
-  point.x = clientX;
-  point.y = clientY;
-  const local = point.matrixTransform(matrix.inverse());
-  return servingValueFromLocal(local.x - CX, local.y - CY, min, max);
-}
-
 export interface ServingAmountProps {
   value: number;
   onChange: (value: number) => void;
-  servingLabel: string;
+  serving: Serving;
   nutrition?: Nutrition;
   min?: number;
   max?: number;
   step?: number;
 }
 
+function tidy(value: number, digits = 2): string {
+  return String(Number(value.toFixed(digits)));
+}
+
+/** A serving count, the weight if the food has one, and a slider. All three stay in step. */
 export function ServingAmount({
   value,
   onChange,
-  servingLabel,
+  serving,
   nutrition,
   min = MIN_DEFAULT,
   max = MAX_DEFAULT,
   step = STEP_DEFAULT,
 }: ServingAmountProps) {
   const labelId = useId();
-  const svgRef = useRef<SVGSVGElement>(null);
-  const sliderMax = Math.max(max, Number.isFinite(value) ? value : max);
-  const amount = snapServing(value, step, min, sliderMax);
-  const t = sliderMax === min ? 0 : (amount - min) / (sliderMax - min);
-  const thumb = polar(START_DEG + t * SWEEP_DEG);
+  const [draft, setDraft] = useState<{ field: 'count' | 'weight'; text: string } | null>(null);
+  const amount = Number.isFinite(value) && value > 0 ? value : min;
+  const sliderMax = Math.max(max, amount);
   const scaled = nutrition ? scaleNutrition(nutrition, amount) : undefined;
-  const ticks = [0.5, 1, 1.5, 2, 3, 4].filter((tick) => tick >= min && tick <= sliderMax);
+  const weighed = (serving.unit === 'g' || serving.unit === 'ml') && serving.quantity > 1;
+  // "85 g" as a serving already says the weight.
+  const labelIsWeight = /^\d+(?:\.\d+)?\s*(?:g|ml)$/i.test(serving.label.trim());
 
-  function setFromClient(clientX: number, clientY: number) {
-    const node = svgRef.current;
-    if (!node) return;
-    const next = valueFromPointer(node, clientX, clientY, min, sliderMax);
-    if (next === undefined) return;
-    onChange(snapServing(next, step, min, sliderMax));
+  function type(field: 'count' | 'weight', text: string) {
+    if (!/^\d*\.?\d*$/.test(text)) return;
+    setDraft({ field, text });
+    const typed = Number(text);
+    if (!(typed > 0)) return;
+    onChange(field === 'count' ? typed : typed / serving.quantity);
   }
 
-  function onPointerDown(event: ReactPointerEvent<SVGSVGElement>) {
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setFromClient(event.clientX, event.clientY);
-  }
-
-  function onPointerMove(event: ReactPointerEvent<SVGSVGElement>) {
-    if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
-    setFromClient(event.clientX, event.clientY);
+  function nudge(direction: 1 | -1) {
+    setDraft(null);
+    const next = direction > 0 ? Math.floor(amount * 2 + 1.001) / 2 : Math.ceil(amount * 2 - 1.001) / 2;
+    onChange(Math.max(min, next));
   }
 
   return (
     <div className="serving-amount">
-      <span className="field__label">How much</span>
-      <div className="serving-amount__dial">
-        <svg
-          ref={svgRef}
-          className="serving-amount__ring"
-          viewBox="0 0 220 200"
-          aria-hidden="true"
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-        >
-          <path className="serving-amount__track" d={arcPath(START_DEG, SWEEP_DEG)} />
-          <path className="serving-amount__fill" d={arcPath(START_DEG, Math.max(0.8, t * SWEEP_DEG))} />
-          {ticks.map((tick) => {
-            const point = polar(START_DEG + ((tick - min) / (sliderMax - min)) * SWEEP_DEG, RADIUS);
-            return <circle key={tick} className="serving-amount__tick" cx={point.x} cy={point.y} r={tick === 1 ? 3.2 : 2.2} />;
-          })}
-          <circle className="serving-amount__thumb" cx={thumb.x} cy={thumb.y} r="11" />
-        </svg>
-        <div className="serving-amount__readout" aria-hidden="true">
-          <strong>{formatServingCount(amount)}</strong>
-          <span>{servingNoun(amount)}</span>
-          <em>{servingLabel}</em>
+      <div className="serving-amount__inputs">
+        <div className="field">
+          <span className="field__label" id={`${labelId}-count`}>Servings</span>
+          <span className="serving-amount__count">
+            <button type="button" className="icon-button" aria-label="Less" onClick={() => nudge(-1)} disabled={amount <= min}><Minus /></button>
+            <input
+              className="input"
+              inputMode="decimal"
+              aria-labelledby={`${labelId}-count`}
+              value={draft?.field === 'count' ? draft.text : tidy(amount)}
+              onChange={(event) => type('count', event.target.value)}
+              onBlur={() => setDraft(null)}
+            />
+            <button type="button" className="icon-button" aria-label="More" onClick={() => nudge(1)}><Plus /></button>
+          </span>
         </div>
+        {weighed ? (
+          <label className="field">
+            <span className="field__label">Weight</span>
+            <span className="input-shell">
+              <input
+                className="input"
+                inputMode="decimal"
+                value={draft?.field === 'weight' ? draft.text : tidy(amount * serving.quantity, 0)}
+                onChange={(event) => type('weight', event.target.value)}
+                onBlur={() => setDraft(null)}
+              />
+              <span className="input-affix">{serving.unit}</span>
+            </span>
+          </label>
+        ) : null}
       </div>
       <label className="serving-amount__spectrum">
-        <span className="sr-only" id={labelId}>How much, amount of {servingLabel}</span>
+        <span className="serving-amount__serving" id={labelId}>One serving is {serving.label}{weighed && !labelIsWeight ? `, ${tidy(serving.quantity, 0)} ${serving.unit}` : ''}</span>
         <input
           className="serving-amount__range"
           type="range"
           min={min}
           max={sliderMax}
           step={step}
-          value={amount}
+          value={Math.max(min, amount)}
           aria-labelledby={labelId}
-          aria-valuetext={`${formatServingCount(amount)} ${servingNoun(amount)} of ${servingLabel}`}
-          onChange={(event) => onChange(snapServing(Number(event.target.value), step, min, sliderMax))}
+          aria-valuetext={`${formatServingCount(amount)} ${servingNoun(amount)}`}
+          onChange={(event) => { setDraft(null); onChange(snapServing(Number(event.target.value), step, min, sliderMax)); }}
         />
-        <span className="serving-amount__ends">
-          <span>{formatServingCount(min)}</span>
-          <span>1</span>
-          <span>{formatServingCount(sliderMax)}</span>
-        </span>
       </label>
       {scaled ? (
         <div className={cx('food-result__nutrition', 'serving-amount__macros')}>

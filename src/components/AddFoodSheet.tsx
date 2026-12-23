@@ -8,7 +8,6 @@ import {
   Plus,
   ScanBarcode,
   Search,
-  Sparkles,
   Zap,
   X,
 } from 'lucide-react';
@@ -21,7 +20,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { isOvoLactoLabeledFood } from '../diet';
+import { labelAllowed, useVegetarianOnly, vegetarianOnly } from '../diet-choice';
 import { rankUsuals, type UsualSuggestion } from '../memory';
 import { rankFoodResults } from '../food-catalog/rank-results';
 import type { CatalogFood } from '../food-catalog/types';
@@ -32,9 +31,9 @@ import {
   type LocalCatalogResults,
 } from '../food-catalog/search';
 import {
-  GENERIC_FOODS,
-  RESTAURANTS,
   restaurantById,
+  restaurants,
+  stapleFoods,
 } from '../breakdown/data';
 import type { BreakdownFood } from '../breakdown/types';
 import {
@@ -43,7 +42,6 @@ import {
   type Food,
   type MealSlot,
   type Nutrition,
-  type NutritionDataQuality,
   type NutritionProvenance,
   type SavedMeal,
 } from '../model';
@@ -89,17 +87,17 @@ export interface AddFoodSheetProps {
 }
 
 const LANES = [
-  { value: 'usuals', label: 'Usuals', icon: <Sparkles /> },
+  { value: 'usuals', label: 'Usuals', icon: <Clock3 /> },
   { value: 'search', label: 'Search', icon: <Search /> },
-  { value: 'restaurants', label: 'Restaurants', icon: <ChefHat /> },
-  { value: 'quick', label: 'Quick add', icon: <Zap /> },
+  { value: 'restaurants', label: 'Menus', icon: <ChefHat /> },
+  { value: 'quick', label: 'Calories', icon: <Zap /> },
 ] as const;
 
 const MEAL_SLOTS: ReadonlyArray<{ value: MealSlot; label: string }> = [
   { value: 'breakfast', label: 'Breakfast' },
   { value: 'lunch', label: 'Lunch' },
   { value: 'dinner', label: 'Dinner' },
-  { value: 'snack', label: 'Snack' },
+  { value: 'snack', label: 'Snacks' },
   { value: 'other', label: 'Other' },
 ];
 
@@ -123,7 +121,7 @@ const row: CSSProperties = {
   gap: 12,
   flexWrap: 'wrap',
 };
-const muted: CSSProperties = { color: 'var(--text-muted)', fontSize: 12, margin: 0 };
+const muted: CSSProperties = { color: 'var(--text-muted)', fontSize: 14, margin: 0 };
 
 function nonNegative(raw: string): number {
   const value = Number(raw);
@@ -158,14 +156,10 @@ function catalogFromOpenFoodFacts(product: OpenFoodFactsProduct): CatalogFood {
   };
 }
 
-function qualityLabel(quality: NutritionDataQuality) {
-  return quality === 'verified'
-    ? 'High completeness'
-    : quality === 'complete'
-      ? 'Complete macros'
-      : quality === 'partial'
-        ? 'Partial nutrition'
-        : 'Nutrition incomplete';
+/** "2026-08-10" reads better as "August 2026". */
+function monthOf(date?: string) {
+  if (!date) return 'recently';
+  return new Date(`${date.slice(0, 7)}-15T12:00:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 }
 
 function formatAmount(value: number, digits = 0) {
@@ -186,7 +180,7 @@ function NutritionLine({ nutrition }: { nutrition: Nutrition }) {
 function ProvenanceNote({ provenance }: { provenance: NutritionProvenance }) {
   return (
     <details className="food-source-details">
-      <summary>Nutrition details, {qualityLabel(provenance.dataQuality)}</summary>
+      <summary>{provenance.dataQuality === 'partial' || provenance.dataQuality === 'insufficient' ? 'Where this comes from (some values are missing)' : 'Where this comes from'}</summary>
       <div style={compactStack}>
         <span>{provenance.providerName}</span>
         {provenance.warnings.map((warning) => <p key={warning} style={muted}>{warning}</p>)}
@@ -221,7 +215,7 @@ function FoodResult({
           {[brand, servingLabel, detail].filter(Boolean).join(', ')}
         </div>
         <NutritionLine nutrition={nutrition} />
-        <span className="food-result__source">{provenance.providerName}{provenance.dataQuality === 'partial' || provenance.dataQuality === 'insufficient' ? ', Partial nutrition' : ''}</span>
+        <span className="food-result__source">{provenance.kind === 'usda' ? '' : provenance.providerName}{provenance.dataQuality === 'partial' || provenance.dataQuality === 'insufficient' ? ', some values missing' : ''}</span>
       </div>
       <div className="food-result__actions">
         <button type="button" className="button button--secondary button--small" aria-label={`Add ${name}`} onClick={onSelect}>
@@ -253,15 +247,15 @@ function shouldAutoFocusSearch() {
 }
 
 function friendlyApiError(error: unknown) {
-  if (!navigator.onLine) return 'You are offline. Local foods and Usuals still work.';
+  if (!navigator.onLine) return 'You’re offline. Everyday foods, menus and your usuals still work.';
   if (error instanceof OpenFoodFactsRateLimitError) {
-    return `Open Food Facts needs a short pause. Try again in ${Math.max(1, Math.ceil(error.retryAfterMs / 1_000))} seconds.`;
+    return `Too many searches in a row. Try again in ${Math.max(1, Math.ceil(error.retryAfterMs / 1_000))} seconds.`;
   }
   if (error instanceof FatSecretUnavailableError) {
-    return 'Brand catalog is not configured on this device.';
+    return 'Brand search isn’t available.';
   }
   if (error instanceof RangeError) return error.message;
-  return 'Online food search could not be reached. Your local Fare data is unchanged.';
+  return 'Packaged food search isn’t answering. Try again, or enter the calories yourself.';
 }
 
 export function AddFoodSheet({
@@ -299,7 +293,7 @@ export function AddFoodSheet({
   const [servings, setServings] = useState(1);
   const [note, setNote] = useState('');
   const [catalogReady, setCatalogReady] = useState(false);
-  const [quickName, setQuickName] = useState('Quick add');
+  const [quickName, setQuickName] = useState('');
   const [quickFields, setQuickFields] = useState({ ...EMPTY_NUMBERS });
   const [menuId, setMenuId] = useState<string>();
   const [menuQuery, setMenuQuery] = useState('');
@@ -310,6 +304,10 @@ export function AddFoodSheet({
     minuteOfDay: new Date().getHours() * 60 + new Date().getMinutes(),
     limit: 10,
   }), [dateKey, mealSlot, state]);
+
+  const hasUsuals = useRef(false);
+  hasUsuals.current = localUsuals.length > 0;
+  const vegetarian = useVegetarianOnly();
 
   const localResults = useMemo(() => {
     if (!query.trim()) return [];
@@ -325,7 +323,8 @@ export function AddFoodSheet({
   const catalogHits = useMemo(() => {
     if (!catalogReady || catalogQuery.trim().length < 2) return EMPTY_CATALOG;
     return searchLocalCatalog(catalogQuery, { limit: 12 });
-  }, [catalogReady, catalogQuery]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the food choice changes what a search returns
+  }, [catalogReady, catalogQuery, vegetarian]);
 
   const searchResults = useMemo(() => rankFoodResults(query, localResults, [
     ...(catalogQuery.trim() === query.trim() ? [...catalogHits.menus, ...catalogHits.usda] : []),
@@ -335,7 +334,7 @@ export function AddFoodSheet({
 
   const selectedRestaurant = restaurantById(menuId);
   const restaurantFoods = useMemo(() => {
-    const all = menuId === 'pantry' ? GENERIC_FOODS : selectedRestaurant?.items ?? [];
+    const all = menuId === 'pantry' ? stapleFoods() : selectedRestaurant?.items ?? [];
     const needle = menuQuery.trim().toLowerCase();
     if (!needle) return all;
     return all.filter((food) =>
@@ -343,7 +342,7 @@ export function AddFoodSheet({
       || food.category.toLowerCase().includes(needle)
       || (food.aliases ?? []).some((alias) => alias.toLowerCase().includes(needle)),
     );
-  }, [menuId, menuQuery, selectedRestaurant]);
+  }, [menuId, menuQuery, selectedRestaurant, vegetarian]);
   const restaurantCategories = useMemo(() => {
     const groups = new Map<string, BreakdownFood[]>();
     for (const food of restaurantFoods) {
@@ -371,7 +370,7 @@ export function AddFoodSheet({
   useEffect(() => {
     if (open) {
       setMealSlot(defaultMealSlot);
-      setLane('usuals');
+      setLane(hasUsuals.current ? 'usuals' : 'search');
       setSelection(undefined);
       setError(undefined);
       setServings(1);
@@ -413,13 +412,13 @@ export function AddFoodSheet({
   }
 
   function logMeal(meal: SavedMeal) {
-    if (meal.items.some((item) => !isOvoLactoLabeledFood(item.snapshot.name, item.snapshot.brand))) {
-      setError('That saved meal includes a food outside the vegetarian catalog.');
+    if (meal.items.some((item) => !labelAllowed(item.snapshot.name, item.snapshot.brand))) {
+      setError('That meal has meat or fish in it, and Settings is on vegetarian foods only.');
       return;
     }
     const entries = store.logMeal(meal, { dateKey, mealSlot });
     if (entries.length === 0) {
-      setError('This saved meal does not contain any foods yet.');
+      setError('That meal has no foods in it.');
       return;
     }
     onToast(`${meal.name} added to ${mealSlot}.`);
@@ -462,11 +461,11 @@ export function AddFoodSheet({
       const unavailable = offOutcome.status === 'rejected'
         || (brandOutcome.status === 'rejected' && !(brandOutcome.reason instanceof FatSecretUnavailableError));
       if (unavailable) {
-        setSearchNote('Some online matches are unavailable. Try searching again.');
+        setSearchNote('Packaged foods couldn’t be searched just now. Try again in a moment.');
       } else {
         const brandCount = brandOutcome.status === 'fulfilled' ? brandOutcome.value.foods.length : 0;
         const offCount = offOutcome.status === 'fulfilled' ? offOutcome.value.products.length : 0;
-        if (brandCount + offCount === 0) setSearchNote('No extra online matches. Try a different name or Quick add.');
+        if (brandCount + offCount === 0) setSearchNote('No packaged foods matched. Try another name, or enter the calories yourself.');
       }
     } finally {
       if (requestRef.current === controller) {
@@ -484,7 +483,7 @@ export function AddFoodSheet({
     const saved = state.foods.find((food) => !food.deleted && food.barcode === barcode);
     if (saved) {
       beginFood(saved);
-      onToast('Found this barcode in your Fare library.');
+      onToast('You’ve logged this one before.');
       return;
     }
 
@@ -496,7 +495,7 @@ export function AddFoodSheet({
       const product = await apiRef.current!.lookupBarcode(barcode, { signal: controller.signal });
       if (controller.signal.aborted) return;
       if (!product) {
-        setError('That barcode is not in the vegetarian catalog. Quick-add it instead.');
+        setError(vegetarianOnly() ? 'That product isn’t listed, or isn’t vegetarian. You can enter its calories instead.' : 'That product isn’t listed. You can enter its calories instead.');
         setLane('quick');
         return;
       }
@@ -515,7 +514,7 @@ export function AddFoodSheet({
     if (!selection) return;
     const count = servings;
     if (!Number.isFinite(count) || count <= 0) {
-      setError('Choose an amount greater than zero.');
+      setError('Pick an amount above zero.');
       return;
     }
 
@@ -551,7 +550,7 @@ export function AddFoodSheet({
     }
 
     if (!food) {
-      setError('Fare could not save this food. Try again.');
+      setError('That couldn’t be saved. Try again.');
       return;
     }
     const entry = store.logFood(food, {
@@ -561,7 +560,7 @@ export function AddFoodSheet({
       note: note.trim() || undefined,
     });
     if (!entry) {
-      setError('Fare could not add this diary entry. Try again.');
+      setError('That couldn’t be saved. Try again.');
       return;
     }
     onToast(`${food.name} added to ${mealSlot}.`);
@@ -572,14 +571,14 @@ export function AddFoodSheet({
     event.preventDefault();
     const nutrition = nutritionFromFields(quickFields);
     if (nutrition.calories <= 0) {
-      setError('Enter calories for this quick add.');
+      setError('Enter the calories.');
       return;
     }
     const hasMacros = nutrition.proteinG > 0 || nutrition.carbsG > 0 || nutrition.fatG > 0;
-    const warnings = hasMacros ? [] : ['Macros were not entered for this quick add.'];
+    const warnings = hasMacros ? [] : ['Only calories were entered.'];
     const name = quickName.trim() || 'Quick add';
-    if (!isOvoLactoLabeledFood(name)) {
-      setError('That name is outside the vegetarian catalog. Eggs and dairy are fine.');
+    if (!labelAllowed(name)) {
+      setError('That name has meat or fish in it, and Settings is on vegetarian foods only.');
       return;
     }
     const entry = store.addEntry({
@@ -589,20 +588,20 @@ export function AddFoodSheet({
       origin: 'quick-add',
       snapshot: createNutritionSnapshot({
         name,
-        serving: { quantity: 1, unit: 'entry', label: '1 quick entry' },
+        serving: { quantity: 1, unit: 'entry', label: '1 entry' },
         servings: 1,
         nutritionPerServing: nutrition,
         nutrition,
         provenance: {
           kind: 'manual',
-          providerName: 'Fare quick add',
+          providerName: 'Entered by you',
           dataQuality: hasMacros ? 'complete' : 'partial',
           warnings,
         },
       }),
     });
     if (!entry) {
-      setError('Fare could not add this diary entry. Try again.');
+      setError('That couldn’t be saved. Try again.');
       return;
     }
     onToast(`${name} added to ${mealSlot}.`);
@@ -640,7 +639,7 @@ export function AddFoodSheet({
           dataQuality: 'complete',
           warnings: [],
         }}
-        detail={suggestion.timesLogged > 0 ? `logged ${suggestion.timesLogged}×` : 'saved locally'}
+        detail={suggestion.timesLogged > 0 ? `logged ${suggestion.timesLogged} ${suggestion.timesLogged === 1 ? 'time' : 'times'}` : undefined}
         onSelect={() => selectUsual(suggestion)}
       />
     );
@@ -717,12 +716,12 @@ export function AddFoodSheet({
               <ServingAmount
                 value={servings}
                 onChange={setServings}
-                servingLabel={selectedServing.label}
+                serving={selectedServing}
                 nutrition={selectedNutrition}
               />
               <label className="field">
                 <span className="field__label">Note <span className="field__optional">optional</span></span>
-                <input className="input" value={note} onChange={(event) => setNote(event.target.value)} placeholder="e.g. after workout" />
+                <input className="input" value={note} onChange={(event) => setNote(event.target.value)} placeholder="After a run" />
               </label>
             </Panel>
 
@@ -737,17 +736,12 @@ export function AddFoodSheet({
           </div>
         ) : (
           <div style={stack}>
-            <div style={compactStack}>
-              <span className="field__label">Add to</span>
-              <SegmentedControl
-                value={mealSlot}
-                options={MEAL_SLOTS}
-                onChange={setMealSlot}
-                label="Meal slot"
-                fullWidth
-                size="small"
-              />
-            </div>
+            <label className="add-food-sheet__meal">
+              <span>Add to</span>
+              <select className="select" value={mealSlot} onChange={(event) => setMealSlot(event.target.value as MealSlot)}>
+                {MEAL_SLOTS.map((meal) => <option key={meal.value} value={meal.value}>{meal.label}</option>)}
+              </select>
+            </label>
 
             <SegmentedControl
               value={lane}
@@ -769,16 +763,15 @@ export function AddFoodSheet({
               <div className="add-food-sheet__results">
                 <div style={{ ...row, marginBottom: 6 }}>
                   <div>
-                    <strong style={{ color: 'var(--text-strong)' }}>Likely right now</strong>
-                    <p style={muted}><Clock3 size={13} style={{ display: 'inline', verticalAlign: -2 }} /> Based on this meal, weekday, time, and your history.</p>
+                    <strong style={{ color: 'var(--text-strong)' }}>What you usually have</strong>
                   </div>
                 </div>
                 {localUsuals.length > 0 ? localUsuals.map(renderSuggestion) : (
                   <EmptyState
                     compact
-                    icon={<Sparkles />}
-                    title="Your Usuals will learn quickly"
-                    description="Log a few foods and Fare will rank what you normally choose around this time. There is nothing to pin or edit."
+                    icon={<Clock3 />}
+                    title="Nothing here yet"
+                    description="Foods you log often show up here."
                     action={<button type="button" className="button button--secondary button--small" onClick={() => setLane('search')}>Find a food</button>}
                   />
                 )}
@@ -817,11 +810,11 @@ export function AddFoodSheet({
                   </div>
                   <div className="add-food-sheet__search-actions">
                     <button type="button" className="button button--secondary button--small" onClick={() => setScannerOpen(true)}>
-                      <ScanBarcode size={17} /> Scan
+                      <ScanBarcode size={17} /> Scan barcode
                     </button>
                     <button type="submit" className="button button--outline button--small" disabled={loading === 'search' || query.trim().length < 2}>
                       {loading === 'search' ? <LoaderCircle className="spin" size={17} /> : <Search size={17} />}
-                      Search all foods
+                      Search packaged foods
                     </button>
                   </div>
 
@@ -830,8 +823,7 @@ export function AddFoodSheet({
                 {query.trim() ? (
                   <section aria-label="Food search results" aria-busy={loading === 'search'}>
                     <div className="search-results-heading">
-                      <strong>{searchResults.length} matches</strong>
-                      <span>Best matches + your habits</span>
+                      <strong>{searchResults.length} match{searchResults.length === 1 ? '' : 'es'}</strong>
                     </div>
                     {searchResults.map((result) => result.kind === 'usual'
                       ? renderSuggestion(result.suggestion)
@@ -839,13 +831,13 @@ export function AddFoodSheet({
                           servingLabel={result.item.serving.label} nutrition={result.item.nutritionPerServing}
                           provenance={result.item.provenance} onSelect={() => beginCatalog(result.item)} />)}
                     {!searchResults.length && loading !== 'search' ? <EmptyState compact icon={<PackageSearch />}
-                      title="No matches yet" description="Try Search all foods, a shorter name, or Quick add."
-                      action={<button type="button" className="button button--secondary" onClick={() => setLane('quick')}>Quick add</button>} /> : null}
-                    {loading === 'search' ? <p style={muted} role="status">Finding more matches…</p> : null}
+                      title="No matches" description="Try Search packaged foods, a shorter name, or enter the calories yourself."
+                      action={<button type="button" className="button button--secondary" onClick={() => setLane('quick')}>Enter calories</button>} /> : null}
+                    {loading === 'search' ? <p style={muted} role="status">Searching packaged foods…</p> : null}
                     {searchNote ? <p style={muted} role="status">{searchNote}</p> : null}
                   </section>
                 ) : (
-                  <EmptyState compact icon={<PackageSearch />} title="Find your next bite" description="Search a food, brand, or restaurant. Your regulars rise to the top." />
+                  <EmptyState compact icon={<PackageSearch />} title="Search for a food, brand or restaurant" description="Or scan the barcode on a package." />
                 )}
               </div>
             ) : null}
@@ -854,19 +846,19 @@ export function AddFoodSheet({
               <div className="add-food-sheet__results">
                 {!menuId ? (
                   <div className="picker-menu">
-                    <p style={muted}>Chain menus use published nutrition guides. The Indian menu uses typical-dish estimates. Logging stores a snapshot, so later menu updates never rewrite this day.</p>
+                    <p style={muted}>Chain menus use each restaurant’s own nutrition guide. The Indian menu is an estimate of typical portions.</p>
                     <div className="restaurant-tiles">
-                      {RESTAURANTS.map((candidate) => (
+                      {restaurants().map((candidate) => (
                         <button type="button" key={candidate.id} className="restaurant-tile" onClick={() => { setMenuId(candidate.id); setMenuQuery(''); }}>
                           <span className="restaurant-tile__icon"><ChefHat /></span>
                           <strong>{candidate.name}</strong>
-                          <span>{candidate.items.length} items, {servesOfficialData(candidate.items) ? 'official data' : 'typical-dish estimates'}</span>
+                          <span>{candidate.items.length} items{servesOfficialData(candidate.items) ? '' : ', estimates'}</span>
                         </button>
                       ))}
                       <button type="button" className="restaurant-tile restaurant-tile--alt" onClick={() => { setMenuId('pantry'); setMenuQuery(''); }}>
                         <span className="restaurant-tile__icon"><PackageSearch /></span>
-                        <strong>Pantry staples</strong>
-                        <span>{GENERIC_FOODS.length} USDA-derived items</span>
+                        <strong>Everyday foods</strong>
+                        <span>{stapleFoods().length} items</span>
                       </button>
                     </div>
                   </div>
@@ -877,13 +869,13 @@ export function AddFoodSheet({
                     </button>
                     <div style={{ ...row, marginBottom: 2 }}>
                       <div>
-                        <strong style={{ color: 'var(--text-strong)' }}>{menuId === 'pantry' ? 'Pantry staples' : selectedRestaurant?.name}</strong>
+                        <strong style={{ color: 'var(--text-strong)' }}>{menuId === 'pantry' ? 'Everyday foods' : selectedRestaurant?.name}</strong>
                         <p style={muted}>
                           {menuId === 'pantry'
-                            ? 'Typical portions from USDA-derived pantry data.'
+                            ? 'Typical portions, from USDA data.'
                             : servesOfficialData(selectedRestaurant?.items ?? [])
-                              ? `Published nutrition guide, checked ${selectedRestaurant?.lastVerified}`
-                              : `Typical-dish estimates, checked ${selectedRestaurant?.lastVerified}`}
+                              ? `From their nutrition guide, checked ${monthOf(selectedRestaurant?.lastVerified)}`
+                              : 'Estimates for typical portions'}
                         </p>
                       </div>
                       <SourceBadge
@@ -892,12 +884,12 @@ export function AddFoodSheet({
                       />
                     </div>
                     <label className="field">
-                      <span className="field__label">Filter this menu</span>
+                      <span className="field__label">Find on this menu</span>
                       <input
                         className="input"
                         value={menuQuery}
                         onChange={(event) => setMenuQuery(event.target.value)}
-                        placeholder="Paneer, eggs, rice, salad…"
+                        placeholder="Rice, salad, guacamole"
                         autoCapitalize="none"
                         autoCorrect="off"
                         spellCheck={false}
@@ -925,7 +917,7 @@ export function AddFoodSheet({
                         </div>
                       </section>
                     )) : (
-                      <EmptyState compact icon={<Search />} title="Nothing in this menu matches" description="Clear the filter or pick a different restaurant." />
+                      <EmptyState compact icon={<Search />} title="Not on this menu" description="Try another word or another restaurant." />
                     )}
                   </div>
                 )}
@@ -935,10 +927,10 @@ export function AddFoodSheet({
             {lane === 'quick' ? (
               <form style={stack} onSubmit={submitQuickAdd}>
                 <Panel variant="soft" padding="compact">
-                  <p style={muted}>For a known calorie or macro total you do not need a reusable food.</p>
+                  <p style={muted}>Know the calories already? Enter them here. The rest is optional.</p>
                 </Panel>
                 <label className="field">
-                  <span className="field__label">Label <span className="field__optional">optional</span></span>
+                  <span className="field__label">Name <span className="field__optional">optional</span></span>
                   <input className="input" value={quickName} onChange={(event) => setQuickName(event.target.value)} placeholder="Quick add" />
                 </label>
                 <div className="form-grid">{nutritionFields(quickFields, setQuickFields)}</div>

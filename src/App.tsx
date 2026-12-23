@@ -1,12 +1,10 @@
 import {
-  Archive,
   ArrowRightLeft,
   MoreHorizontal,
   BarChart3,
   CalendarDays,
   ChevronLeft,
   ChevronRight,
-  CircleUserRound,
   Cloud,
   CloudOff,
   Copy,
@@ -16,8 +14,7 @@ import {
   LogOut,
   Plus,
   RefreshCw,
-  RotateCcw,
-  ShieldCheck,
+  SlidersHorizontal,
   Trash2,
   Upload,
   Utensils,
@@ -28,7 +25,7 @@ import { AddFoodSheet } from './components/AddFoodSheet';
 import { ServingAmount } from './components/ServingAmount';
 import { SwipeRow } from './components/SwipeRow';
 import { addDays, dateRange, fromDateKey, toDateKey } from './dates';
-import { isOvoLactoLabeledFood } from './diet';
+import { chooseFoods, labelAllowed, useVegetarianOnly } from './diet-choice';
 import {
   createNutritionSnapshot,
   type FareState,
@@ -64,18 +61,18 @@ interface NavItem {
 }
 
 const NAVIGATION: NavItem[] = [
-  { id: 'today', label: 'Today', icon: Utensils },
+  { id: 'today', label: 'Diary', icon: Utensils },
   { id: 'history', label: 'History', icon: CalendarDays },
   { id: 'insights', label: 'Insights', icon: BarChart3 },
-  { id: 'profile', label: 'Profile', icon: CircleUserRound },
+  { id: 'profile', label: 'Settings', icon: SlidersHorizontal },
 ];
 
-const MEALS: Array<{ id: MealSlot; label: string; time: string }> = [
-  { id: 'breakfast', label: 'Breakfast', time: 'Morning' },
-  { id: 'lunch', label: 'Lunch', time: 'Midday' },
-  { id: 'dinner', label: 'Dinner', time: 'Evening' },
-  { id: 'snack', label: 'Snacks', time: 'Any time' },
-  { id: 'other', label: 'Other', time: 'Flexible' },
+const MEALS: Array<{ id: MealSlot; label: string }> = [
+  { id: 'breakfast', label: 'Breakfast' },
+  { id: 'lunch', label: 'Lunch' },
+  { id: 'dinner', label: 'Dinner' },
+  { id: 'snack', label: 'Snacks' },
+  { id: 'other', label: 'Other' },
 ];
 
 function currentRoute(): Route {
@@ -174,8 +171,8 @@ function SyncPill({ sync, onClick }: { sync: FareSync; onClick: () => void }) {
   const label = sync.status === 'synced' ? 'Synced'
     : sync.status === 'syncing' ? 'Syncing'
       : sync.status === 'offline' ? 'Offline'
-        : sync.status === 'signed-out' ? 'Sign in'
-          : 'Needs attention';
+        : sync.status === 'signed-out' ? 'Saved here'
+          : 'Sync issue';
   const accessible = sync.message ? `${label}. ${sync.message}` : label;
   return (
     <button type="button" className={`sync-pill sync-pill--${sync.status}`} onClick={onClick} title={sync.message} aria-label={accessible}>
@@ -210,17 +207,17 @@ function TodayView({ state, store, dateKey, onDateChange, onAdd, onEdit, onToast
   const calorieValueText = !showGoals
     ? `${formatNumber(summary.totals.calories)} calories logged`
     : calorieTarget <= 0
-      ? `${formatNumber(summary.totals.calories)} calories logged. No calorie target set.`
+      ? `${formatNumber(summary.totals.calories)} calories logged. No calorie goal set.`
       : overTarget
-        ? `${formatNumber(summary.totals.calories)} of ${formatNumber(calorieTarget)} calories, ${formatNumber(calorieProgress.over)} over target`
-        : `${formatNumber(summary.totals.calories)} of ${formatNumber(calorieTarget)} calories, ${formatNumber(calorieProgress.remaining)} remaining`;
+        ? `${formatNumber(summary.totals.calories)} of ${formatNumber(calorieTarget)} calories, ${formatNumber(calorieProgress.over)} over your goal`
+        : `${formatNumber(summary.totals.calories)} of ${formatNumber(calorieTarget)} calories, ${formatNumber(calorieProgress.remaining)} left`;
   const calorieDetail = !showGoals
     ? `${summary.entryCount} logged`
     : calorieTarget <= 0
-      ? 'No calorie target'
+      ? 'No calorie goal'
       : overTarget
         ? `${formatNumber(calorieProgress.over)} kcal over`
-        : `${formatNumber(calorieProgress.remaining)} kcal remaining`;
+        : `${formatNumber(calorieProgress.remaining)} kcal left`;
   const yesterdayKey = addDays(dateKey, -1);
 
   function removeEntry(entry: FoodEntry) {
@@ -269,14 +266,14 @@ function TodayView({ state, store, dateKey, onDateChange, onAdd, onEdit, onToast
             detail={calorieDetail}
           />
           <div className="summary-card__copy">
-            <h2>{summary.entryCount ? `${summary.entryCount} item${summary.entryCount === 1 ? '' : 's'} logged` : 'Your plate is open'}</h2>
-            <p>{summary.entryCount ? 'Tap a food to adjust its portion.' : 'Start with an Usual, search, or pick a restaurant menu.'}</p>
+            <h2>{summary.entryCount ? `${summary.entryCount} item${summary.entryCount === 1 ? '' : 's'} logged` : 'Nothing logged yet'}</h2>
+            <p>{summary.entryCount ? 'Tap a food to change its amount.' : 'Add a food to a meal below.'}</p>
           </div>
         </div>
         <IntakeMacros totals={summary.totals} targets={state.targets} showGoals={showGoals} />
       </Panel>
 
-      {summary.entryCount > 0 ? <p className="diary-hint">Swipe left to delete. Tap ••• to move or repeat.</p> : null}
+      {summary.entryCount > 0 ? <p className="diary-hint">Swipe a food left to delete it, or tap ••• to move or repeat it.</p> : null}
       <div className="meal-stack">
         {MEALS.map((meal) => {
           const entries = state.entries
@@ -286,13 +283,13 @@ function TodayView({ state, store, dateKey, onDateChange, onAdd, onEdit, onToast
             !entry.deleted
             && entry.dateKey === yesterdayKey
             && entry.mealSlot === meal.id
-            && isOvoLactoLabeledFood(entry.snapshot.name, entry.snapshot.brand),
+            && labelAllowed(entry.snapshot.name, entry.snapshot.brand),
           );
           const total = addNutrition(...entries.map((entry) => entry.snapshot.nutrition));
           return (
             <section className="meal-section" key={meal.id}>
               <header className="meal-section__header">
-                <div><h3 className="meal-section__title">{meal.label}<span className="meal-section__time">{meal.time}</span></h3></div>
+                <div><h3 className="meal-section__title">{meal.label}</h3></div>
                 <div className="meal-section__tools"><span className="meal-section__total">{formatNumber(total.calories)} kcal</span>
                   {entries.length > 0 ? <IconButton label={`Move all ${meal.label.toLowerCase()} foods`} size="small"
                     onClick={() => setActionTarget({ ids: entries.map((entry) => entry.id), label: `Move ${meal.label.toLowerCase()}` })}><ArrowRightLeft /></IconButton> : null}
@@ -347,7 +344,7 @@ function TodayView({ state, store, dateKey, onDateChange, onAdd, onEdit, onToast
             onClick={() => moveTo(meal.id)}>{meal.label}</button>)}</div>
           {actionEntry ? <>
             <button type="button" className="button button--secondary" onClick={() => { setActionTarget(undefined); onEdit(actionEntry); }}>Edit portion or note</button>
-            {isOvoLactoLabeledFood(actionEntry.snapshot.name, actionEntry.snapshot.brand) ? (
+            {labelAllowed(actionEntry.snapshot.name, actionEntry.snapshot.brand) ? (
               <button type="button" className="button button--secondary" onClick={() => {
                 const copied = store.copyEntry(actionEntry.id, dateKey, actionEntry.mealSlot);
                 setActionTarget(undefined);
@@ -364,10 +361,12 @@ function TodayView({ state, store, dateKey, onDateChange, onAdd, onEdit, onToast
 
 function HistoryView({ state, onSelectDate }: { state: FareState; onSelectDate: (date: string) => void }) {
   const today = toDateKey(new Date());
-  const days = visibleHistoryDateKeys(state.entries, today).map((dateKey) => summarizeDay(state.entries, dateKey));
+  const firstDay = state.entries.filter((entry) => !entry.deleted).map((entry) => entry.dateKey).sort()[0];
+  const days = visibleHistoryDateKeys(state.entries, today)
+    .filter((dateKey) => firstDay !== undefined && dateKey >= firstDay)
+    .map((dateKey) => summarizeDay(state.entries, dateKey));
   return (
     <div className="page page-stack">
-      <SectionHeading size="large" title="History" description="The last three weeks, plus every older day that has a log. A blank day is not zero intake." />
       <label className="history-jump">
         <span>Open a day</span>
         <input
@@ -379,6 +378,7 @@ function HistoryView({ state, onSelectDate }: { state: FareState; onSelectDate: 
           }}
         />
       </label>
+      {!days.length ? <EmptyState title="Nothing logged yet" description="Days you log show up here." /> : null}
       <div className="history-list">
         {days.map((day) => (
           <button type="button" className={`history-day${day.entryCount ? '' : ' history-day--empty'}`} key={day.dateKey} onClick={() => onSelectDate(day.dateKey)}>
@@ -415,36 +415,43 @@ function InsightsView({ state, onSelectDate }: { state: FareState; onSelectDate:
   });
   const frequent = [...frequency.values()].sort((left, right) => right.count - left.count || right.calories - left.calories).slice(0, 6);
   const week = summarizeWeek(state.entries, today, state.settings.weekStartsOn);
-  const weekStartLabel = state.settings.weekStartsOn === 0 ? 'Sunday' : 'Monday';
   const byMeal = MEALS.map((meal) => ({ meal, total: addNutrition(...logged.map((day) => day.byMeal[meal.id])).calories })).sort((left, right) => right.total - left.total);
+
+  if (!state.entries.some((entry) => !entry.deleted)) {
+    return (
+      <div className="page page-stack">
+        <EmptyState title="Nothing to show yet" description="Log a few days of food to see your averages and the foods you eat most." />
+      </div>
+    );
+  }
 
   return (
     <div className="page page-stack">
-      <SectionHeading size="large" title="Insights" description="Averages only count days you logged." action={<SegmentedControl value={range} onChange={setRange} label="Insight range" options={[{ value: '7', label: '7 days' }, { value: '30', label: '30 days' }]} size="small" />} />
+      <div className="insights-range"><p>Averages only count days you logged.</p>{<SegmentedControl value={range} onChange={setRange} label="Insight range" options={[{ value: '7', label: '7 days' }, { value: '30', label: '30 days' }]} size="small" />}</div>
       <div className="card-grid card-grid--four">
-        <article className="stat-card stat-card--calories"><span className="stat-card__header">Average calories</span><strong className="stat-card__value">{formatNumber(average.calories)}</strong><span className="stat-card__detail">Across {logged.length} logged day{logged.length === 1 ? '' : 's'}</span></article>
-        <article className="stat-card stat-card--protein"><span className="stat-card__header">Average protein</span><strong className="stat-card__value">{formatNumber(average.proteinG)} g</strong><span className="stat-card__detail">Logged-day average</span></article>
-        <article className="stat-card stat-card--carbs"><span className="stat-card__header">Average carbs</span><strong className="stat-card__value">{formatNumber(average.carbsG)} g</strong><span className="stat-card__detail">Logged-day average</span></article>
-        <article className="stat-card stat-card--fat"><span className="stat-card__header">Average fat</span><strong className="stat-card__value">{formatNumber(average.fatG)} g</strong><span className="stat-card__detail">Logged-day average</span></article>
-        <article className="stat-card stat-card--fiber"><span className="stat-card__header">Average fiber</span><strong className="stat-card__value">{formatNumber(average.fiberG)} g</strong><span className="stat-card__detail">Logged-day average</span></article>
-        <article className="stat-card stat-card--sodium"><span className="stat-card__header">Average sodium</span><strong className="stat-card__value">{formatNumber(average.sodiumMg)} mg</strong><span className="stat-card__detail">Logged-day average</span></article>
+        <article className="stat-card stat-card--calories"><span className="stat-card__header">Average calories</span><strong className="stat-card__value">{formatNumber(average.calories)}</strong><span className="stat-card__detail">{logged.length} logged day{logged.length === 1 ? '' : 's'}</span></article>
+        <article className="stat-card stat-card--protein"><span className="stat-card__header">Average protein</span><strong className="stat-card__value">{formatNumber(average.proteinG)} g</strong></article>
+        <article className="stat-card stat-card--carbs"><span className="stat-card__header">Average carbs</span><strong className="stat-card__value">{formatNumber(average.carbsG)} g</strong></article>
+        <article className="stat-card stat-card--fat"><span className="stat-card__header">Average fat</span><strong className="stat-card__value">{formatNumber(average.fatG)} g</strong></article>
+        <article className="stat-card stat-card--fiber"><span className="stat-card__header">Average fiber</span><strong className="stat-card__value">{formatNumber(average.fiberG)} g</strong></article>
+        <article className="stat-card stat-card--sodium"><span className="stat-card__header">Average sodium</span><strong className="stat-card__value">{formatNumber(average.sodiumMg)} mg</strong></article>
       </div>
 
       <Panel>
         <SectionHeading
           title="This week"
           size="small"
-          description={`Starts ${weekStartLabel}. ${formatDate(week.startDateKey, { month: 'short', day: 'numeric' })} through ${formatDate(week.endDateKey, { month: 'short', day: 'numeric' })}.`}
+          description={`${formatDate(week.startDateKey, { month: 'short', day: 'numeric' })} to ${formatDate(week.endDateKey, { month: 'short', day: 'numeric' })}`}
         />
         <p className="chart-caption">
           {week.daysWithEntries
-            ? `${formatNumber(week.dailyAverage.calories)} kcal average across ${week.daysWithEntries} logged day${week.daysWithEntries === 1 ? '' : 's'}.`
+            ? `${formatNumber(week.dailyAverage.calories)} kcal a day on average, over ${week.daysWithEntries} logged day${week.daysWithEntries === 1 ? '' : 's'}.`
             : 'No foods logged this week yet.'}
         </p>
       </Panel>
 
       <Panel className="chart-card">
-        <div className="chart-header"><div><h3 className="chart-title">Calories by day</h3><p className="chart-caption">Blank bars are unlogged days.</p></div><SourceBadge source="history" label={`${logged.length}/${count} days logged`} /></div>
+        <div className="chart-header"><div><h3 className="chart-title">Calories by day</h3><p className="chart-caption">Blank bars are unlogged days.</p></div><SourceBadge source="history" label={`${logged.length} of ${count} days logged`} /></div>
         <div className="bar-chart" role="list" aria-label={`Calorie totals across the last ${count} days`}>
           {days.map((day) => {
             const caloriesLabel = day.entryCount ? `${formatNumber(day.totals.calories)} calories` : 'Not logged';
@@ -467,8 +474,8 @@ function InsightsView({ state, onSelectDate }: { state: FareState; onSelectDate:
       </Panel>
 
       <div className="card-grid card-grid--two">
-        <Panel><SectionHeading title="Most repeated" size="small" description="Foods that keep showing up in your log." />{frequent.length ? <div className="list">{frequent.map((item, index) => <div className="list-row" key={item.id}><span className="list-row__icon">{index + 1}</span><span className="list-row__copy"><strong className="list-row__title">{item.name}</strong><span className="list-row__detail">{item.count} logs</span></span><span className="list-row__value">{formatNumber(item.calories)} kcal</span></div>)}</div> : <EmptyState compact title="Log a few foods first" description="Repeat patterns will show here." />}</Panel>
-        <Panel><SectionHeading title="Meal contribution" size="small" description="Calories by meal across logged days." /><div className="list">{byMeal.map(({ meal, total }) => <div className="list-row" key={meal.id}><span className="list-row__copy"><strong className="list-row__title">{meal.label}</strong><span className="list-row__detail">{totals.calories ? `${formatNumber((total / totals.calories) * 100)}% of logged calories` : 'No data'}</span></span><span className="list-row__value">{formatNumber(total)} kcal</span></div>)}</div></Panel>
+        <Panel><SectionHeading title="Most logged" size="small" />{frequent.length ? <div className="list">{frequent.map((item, index) => <div className="list-row" key={item.id}><span className="list-row__icon">{index + 1}</span><span className="list-row__copy"><strong className="list-row__title">{item.name}</strong><span className="list-row__detail">{item.count} {item.count === 1 ? 'time' : 'times'}</span></span><span className="list-row__value">{formatNumber(item.calories)} kcal</span></div>)}</div> : <EmptyState compact title="Nothing logged in this period" description="" />}</Panel>
+        <Panel><SectionHeading title="Calories by meal" size="small" /><div className="list">{byMeal.map(({ meal, total }) => <div className="list-row" key={meal.id}><span className="list-row__copy"><strong className="list-row__title">{meal.label}</strong><span className="list-row__detail">{totals.calories ? `${formatNumber((total / totals.calories) * 100)}%` : 'Nothing logged'}</span></span><span className="list-row__value">{formatNumber(total)} kcal</span></div>)}</div></Panel>
       </div>
     </div>
   );
@@ -476,6 +483,7 @@ function InsightsView({ state, onSelectDate }: { state: FareState; onSelectDate:
 
 function ProfileView({ state, store, sync, onToast }: { state: FareState; store: FareStore; sync: FareSync; onToast: (message: string) => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const vegetarian = useVegetarianOnly();
   const [targets, setTargets] = useState({ ...state.targets });
   useEffect(() => setTargets({ ...state.targets }), [state.targets]);
 
@@ -489,77 +497,80 @@ function ProfileView({ state, store, sync, onToast }: { state: FareState; store:
       fiberG: Math.max(0, Number(targets.fiberG)),
       sodiumMg: Math.max(0, Number(targets.sodiumMg)),
     });
-    onToast('Your targets were saved.');
+    onToast('Goals saved.');
   }
 
   async function importBackup(file: File) {
     try {
       const state = parseFareState(JSON.parse(await file.text()));
-      if (!window.confirm(`Replace Fare with the backup from “${file.name}”? Current records missing from the file become synced deletions.`)) return;
+      if (!window.confirm(`Replace your diary with the one in “${file.name}”? Download a backup first if you want to keep what’s here.`)) return;
       store.replaceState(state);
-      onToast('Backup imported.');
+      onToast('Backup restored.');
     } catch (error) {
-      onToast(error instanceof Error ? error.message : 'That backup could not be read.');
+      onToast(error instanceof Error ? error.message : 'That file isn’t a Fare backup.');
     }
   }
 
   return (
     <div className="page page-stack">
-      <SectionHeading size="large" title="Profile and data" description="Targets, appearance, sync and backups." />
-      <div className="profile-grid">
-        <Panel className="profile-card">
-          <div className="profile-avatar">{(state.profile.displayName || sync.user?.displayName || sync.user?.email || '?').slice(0, 1).toUpperCase()}</div>
-          <h3 className="profile-name">{state.profile.displayName || sync.user?.displayName || 'Your profile'}</h3>
-          <p className="profile-email">{sync.user?.email ?? 'Stored only on this device'}</p>
-          <div className={`sync-status sync-status--${sync.status === 'action-needed' ? 'error' : sync.status}`}><span className="sync-status__dot" />{sync.status === 'signed-out' ? 'Local only' : sync.status.replace('-', ' ')}</div>
-          {sync.message && <p className="fine-print">{sync.message}</p>}
-          {sync.user ? <button type="button" className="button button--secondary button--full" disabled={sync.signingOut} onClick={() => void sync.signOut()}>{sync.signingOut ? <LoaderCircle className="spin" /> : <LogOut />} Sign out + clear device</button> : <button type="button" className="button button--primary button--full" onClick={() => void sync.signIn()}><LogIn /> Sign in with Google</button>}
-        </Panel>
+      <div className="page-stack">
         <Panel>
-          <SectionHeading title="Daily targets" size="small" description="Enter targets you chose yourself or received from a qualified professional." />
+          <SectionHeading title="Daily goals" size="small" description="These start at the FDA daily values used on food labels. Set them to whatever you’re aiming for." />
           <form className="form-grid" onSubmit={saveTargets}>
             {([
               ['calories', 'Calories', 'kcal'],
               ['proteinG', 'Protein', 'g'],
-              ['carbsG', 'Carbohydrates', 'g'],
+              ['carbsG', 'Carbs', 'g'],
               ['fatG', 'Fat', 'g'],
               ['fiberG', 'Fiber', 'g'],
               ['sodiumMg', 'Sodium', 'mg'],
             ] as const).map(([key, label, unit]) => <label className="field" key={key}><span className="field__label">{label}</span><span className="input-shell"><input className="input" type="number" min="0" step="1" value={targets[key]} onChange={(event) => setTargets((current) => ({ ...current, [key]: Number(event.target.value) }))} /><span className="input-affix">{unit}</span></span></label>)}
-            <div className="form-grid__full"><button type="submit" className="button button--primary">Save targets</button></div>
+            <div className="form-grid__full"><button type="submit" className="button button--primary">Save goals</button></div>
           </form>
         </Panel>
       </div>
 
       <div className="card-grid card-grid--two">
         <Panel>
-          <SectionHeading title="Appearance + display" size="small" />
+          <SectionHeading title="Display" size="small" />
           <div className="settings-list">
-            <div className="settings-row"><span className="settings-row__copy"><strong>Theme</strong><span>System follows your iPhone or Mac.</span></span><SegmentedControl value={state.settings.theme} onChange={(theme) => store.updateSettings({ theme })} label="Theme" options={[{ value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} size="small" /></div>
-            <label className="settings-row"><span className="settings-row__copy"><strong>Show targets</strong><span>Goal marks stay optional. Protein, carbs, and fat stay on the day.</span></span><span className="switch"><input type="checkbox" checked={state.settings.showMacroTargets} onChange={(event) => store.updateSettings({ showMacroTargets: event.target.checked })} /><span className="switch__track" /></span></label>
-            <div className="settings-row"><span className="settings-row__copy"><strong>Week starts</strong><span>Sets the week shown in Insights.</span></span><SegmentedControl value={String(state.settings.weekStartsOn) as '0' | '1'} onChange={(value) => store.updateSettings({ weekStartsOn: Number(value) as 0 | 1 })} label="Week starts" options={[{ value: '1', label: 'Mon' }, { value: '0', label: 'Sun' }]} size="small" /></div>
+            <div className="settings-row"><span className="settings-row__copy"><strong>Theme</strong></span><SegmentedControl value={state.settings.theme} onChange={(theme) => store.updateSettings({ theme })} label="Theme" options={[{ value: 'system', label: 'System' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }]} size="small" /></div>
+            <label className="settings-row"><span className="settings-row__copy"><strong>Vegetarian foods only</strong><span>Hides meat and fish. Eggs and dairy stay.</span></span><span className="switch"><input type="checkbox" checked={vegetarian} onChange={(event) => chooseFoods(event.target.checked ? 'vegetarian' : 'any')} /><span className="switch__track" /></span></label>
+            <label className="settings-row"><span className="settings-row__copy"><strong>Show goals</strong><span>Turn this off to log food without a target.</span></span><span className="switch"><input type="checkbox" checked={state.settings.showMacroTargets} onChange={(event) => store.updateSettings({ showMacroTargets: event.target.checked })} /><span className="switch__track" /></span></label>
+            <div className="settings-row"><span className="settings-row__copy"><strong>Week starts on</strong></span><SegmentedControl value={String(state.settings.weekStartsOn) as '0' | '1'} onChange={(value) => store.updateSettings({ weekStartsOn: Number(value) as 0 | 1 })} label="Week starts" options={[{ value: '1', label: 'Mon' }, { value: '0', label: 'Sun' }]} size="small" /></div>
           </div>
         </Panel>
         <Panel>
-          <SectionHeading title="Backups + export" size="small" description="Your diary remains portable even if sync is off." />
+          <SectionHeading title="Backup" size="small" description={sync.user ? undefined : 'Your diary is saved in this browser only. Clearing its data deletes it, so download a backup now and then.'} />
           <div className="data-actions">
-            <button type="button" className="button button--secondary" onClick={() => downloadFile(`fare-backup-${toDateKey(new Date())}.json`, 'application/json', JSON.stringify(state, null, 2))}><Download /> Export JSON</button>
-            <button type="button" className="button button--secondary" onClick={() => downloadFile(`fare-diary-${toDateKey(new Date())}.csv`, 'text/csv', exportDiaryCsv(state))}><Download /> Export CSV</button>
-            <button type="button" className="button button--outline" onClick={() => fileRef.current?.click()}><Upload /> Import backup</button>
+            <button type="button" className="button button--secondary" onClick={() => downloadFile(`fare-backup-${toDateKey(new Date())}.json`, 'application/json', JSON.stringify(state, null, 2))}><Download /> Download backup</button>
+            <button type="button" className="button button--secondary" onClick={() => downloadFile(`fare-diary-${toDateKey(new Date())}.csv`, 'text/csv', exportDiaryCsv(state))}><Download /> Export to spreadsheet</button>
+            <button type="button" className="button button--outline" onClick={() => fileRef.current?.click()}><Upload /> Restore backup</button>
             <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(event) => { const file = event.target.files?.[0]; event.target.value = ''; if (file) void importBackup(file); }} />
-            <button type="button" className="button button--danger" onClick={() => { if (window.confirm('Reset every Fare food, meal, and diary entry? Export a backup first.')) store.resetState(); }}><RotateCcw /> Reset Fare</button>
+            <button type="button" className="button button--danger" onClick={() => { if (window.confirm('Delete your whole diary, saved foods and goals? Download a backup first if you might want them later.')) store.resetState(); }}><Trash2 /> Delete everything</button>
           </div>
         </Panel>
       </div>
 
-      <Panel variant="soft">
-        <div className="privacy-grid">
-          <div><ShieldCheck /><strong>Account locked</strong><span>Only the approved verified Google account can read synced Fare documents.</span></div>
-          <div><Archive /><strong>Immutable diary</strong><span>External food updates and saved-food edits never rewrite past entries.</span></div>
-          <div><CloudOff /><strong>Local first</strong><span>Logging works offline; pending changes reconcile after reconnecting.</span></div>
+      <Panel>
+        <SectionHeading title="Sync" size="small" />
+        <p className="fine-print">
+          {sync.user
+            ? `Signed in as ${sync.user.email}.`
+            : 'Sync between devices is only set up for the site owner.'}
+          {sync.message ? ` ${sync.message}` : ''}
+        </p>
+        <div className="data-actions">
+          {sync.user
+            ? <button type="button" className="button button--secondary" disabled={sync.signingOut} onClick={() => void sync.signOut()}>{sync.signingOut ? <LoaderCircle className="spin" /> : <LogOut />} Sign out</button>
+            : <button type="button" className="button button--secondary" onClick={() => void sync.signIn()}><LogIn /> Owner sign-in</button>}
         </div>
-        <p className="fine-print">Generic foods come from USDA FoodData Central (public domain). Packaged-food data comes from Open Food Facts under its database/content licenses and may be incomplete. Compare community data with the package label. Fare provides tracking tools, not medical advice. <a href={`${import.meta.env.BASE_URL}documentation/`}>How Fare works (docs)</a></p>
       </Panel>
+
+      <p className="fine-print">
+        Everyday foods come from <a href="https://fdc.nal.usda.gov/">USDA FoodData Central</a>. Packaged foods come from <a href="https://world.openfoodfacts.org/">Open Food Facts</a>, which anyone can edit, so check the label when it matters. Fare is a tracking tool, not medical advice.{' '}
+        <a href={`${import.meta.env.BASE_URL}documentation/`}>Help</a>
+      </p>
     </div>
   );
 }
@@ -574,7 +585,7 @@ function EntryEditor({ entry, store, onClose }: { entry: FoodEntry | null; store
     setMealSlot(entry.mealSlot);
     setNote(entry.note ?? '');
   }, [entry]);
-  return <Modal open={Boolean(entry)} onClose={onClose} title="Edit logged food" description={entry?.snapshot.name} width="small" footer={<><button type="button" className="button button--secondary" onClick={onClose}>Cancel</button><button type="button" className="button button--primary" onClick={() => {
+  return <Modal open={Boolean(entry)} onClose={onClose} title="Edit food" description={entry?.snapshot.name} width="small" footer={<><button type="button" className="button button--secondary" onClick={onClose}>Cancel</button><button type="button" className="button button--primary" onClick={() => {
     if (!entry) return;
     const safeServings = Math.max(0.01, servings);
     store.updateEntry(entry.id, {
@@ -584,13 +595,65 @@ function EntryEditor({ entry, store, onClose }: { entry: FoodEntry | null; store
     });
     onClose();
   }}>Save changes</button></>}>
-    {entry && <div className="form-grid"><div className="form-grid__full"><ServingAmount value={servings} onChange={setServings} servingLabel={entry.snapshot.serving.label} nutrition={entry.snapshot.nutritionPerServing} /></div><label className="field"><span className="field__label">Meal</span><select className="select" value={mealSlot} onChange={(event) => setMealSlot(event.target.value as MealSlot)}>{MEALS.map((meal) => <option value={meal.id} key={meal.id}>{meal.label}</option>)}</select></label><label className="field form-grid__full"><span className="field__label">Note <span className="field__optional">optional</span></span><textarea className="textarea" value={note} onChange={(event) => setNote(event.target.value)} /></label></div>}
+    {entry && <div className="form-grid"><div className="form-grid__full"><ServingAmount value={servings} onChange={setServings} serving={entry.snapshot.serving} nutrition={entry.snapshot.nutritionPerServing} /></div><label className="field"><span className="field__label">Meal</span><select className="select" value={mealSlot} onChange={(event) => setMealSlot(event.target.value as MealSlot)}>{MEALS.map((meal) => <option value={meal.id} key={meal.id}>{meal.label}</option>)}</select></label><label className="field form-grid__full"><span className="field__label">Note <span className="field__optional">optional</span></span><textarea className="textarea" value={note} onChange={(event) => setNote(event.target.value)} /></label></div>}
   </Modal>;
 }
 
-function Onboarding({ state, store }: { state: FareState; store: FareStore }) {
-  const [name, setName] = useState(state.profile.displayName);
-  return <Modal open={!state.profile.onboardingComplete} onClose={() => store.updateProfile({ displayName: name.trim(), onboardingComplete: true })} title="Welcome to Fare" description="Track calories and macros." width="small" footer={<button type="button" className="button button--primary button--full" onClick={() => store.updateProfile({ displayName: name.trim(), onboardingComplete: true })}>Start logging</button>}><div className="onboarding-stack"><BrandMark size={76} /><div><h3>Foods you log often come up first</h3><p>Your diary keeps the numbers from the day you logged them, even if the food database changes.</p></div><label className="field"><span className="field__label">What should Fare call you?</span><input className="input" value={name} placeholder="Your name" autoComplete="given-name" onChange={(event) => setName(event.target.value)} /></label><div className="notice notice--warning">Starter targets are placeholders, not recommendations. Review them in Profile whenever you are ready.</div></div></Modal>;
+const WELCOME_GOALS = [
+  ['calories', 'Calories', 'kcal'],
+  ['proteinG', 'Protein', 'g'],
+  ['carbsG', 'Carbs', 'g'],
+  ['fatG', 'Fat', 'g'],
+] as const;
+
+function Welcome({ state, store }: { state: FareState; store: FareStore }) {
+  const [goals, setGoals] = useState<Record<string, string>>(() => Object.fromEntries(
+    WELCOME_GOALS.map(([key]) => [key, String(state.targets[key])]),
+  ));
+  const [vegetarian, setVegetarian] = useState(false);
+
+  function finish(withGoals: boolean) {
+    chooseFoods(vegetarian ? 'vegetarian' : 'any');
+    // Only save what was changed here, so signing in later can't replace synced goals with these.
+    const changed = WELCOME_GOALS
+      .map(([key]) => [key, Math.max(0, Number(goals[key]) || 0)] as const)
+      .filter(([key, value]) => value !== state.targets[key]);
+    if (withGoals && changed.length) store.updateTargets(Object.fromEntries(changed));
+    if (!withGoals) store.updateSettings({ showMacroTargets: false });
+    store.updateProfile({ onboardingComplete: true });
+  }
+
+  return (
+    <Modal
+      open={!state.profile.onboardingComplete}
+      onClose={() => finish(true)}
+      title="Set your daily goals"
+      description="They start at the FDA daily values used on food labels. You can change them later in Settings."
+      width="small"
+      footer={(
+        <>
+          <button type="button" className="button button--secondary" onClick={() => finish(false)}>No goals</button>
+          <button type="submit" form="welcome-goals" className="button button--primary">Start</button>
+        </>
+      )}
+    >
+      <form id="welcome-goals" className="form-grid" onSubmit={(event) => { event.preventDefault(); finish(true); }}>
+        {WELCOME_GOALS.map(([key, label, unit]) => (
+          <label className="field" key={key}>
+            <span className="field__label">{label}</span>
+            <span className="input-shell">
+              <input className="input" type="number" inputMode="numeric" min="0" step="1" value={goals[key]} onChange={(event) => setGoals((current) => ({ ...current, [key]: event.target.value }))} />
+              <span className="input-affix">{unit}</span>
+            </span>
+          </label>
+        ))}
+        <label className="settings-row form-grid__full">
+          <span className="settings-row__copy"><strong>Vegetarian foods only</strong><span>Hides meat and fish. Eggs and dairy stay.</span></span>
+          <span className="switch"><input type="checkbox" checked={vegetarian} onChange={(event) => setVegetarian(event.target.checked)} /><span className="switch__track" /></span>
+        </label>
+      </form>
+    </Modal>
+  );
 }
 
 export default function App() {
@@ -640,23 +703,23 @@ export default function App() {
     <div className="app-shell">
       <aside className="app-sidebar">
         <a href="#today" className="app-brand"><BrandMark size={46} decorative /><span><strong>Fare</strong></span></a>
-        <nav className="app-nav" aria-label="Fare views"><span className="app-nav__label">Your log</span>{NAVIGATION.map(({ id, label, icon: Icon }) => <a href={`#${id}`} key={id} className={`app-nav__item${route === id ? ' is-active' : ''}`} aria-current={route === id ? 'page' : undefined}><Icon /><span>{label}</span></a>)}</nav>
-        <div className="app-sidebar__footer"><SyncPill sync={sync} onClick={() => setRoute('profile')} /><p>Saved on this device. Sync is optional.</p><a className="sidebar-docs-link" href={`${import.meta.env.BASE_URL}documentation/`}>Docs</a></div>
+        <nav className="app-nav" aria-label="Pages">{NAVIGATION.map(({ id, label, icon: Icon }) => <a href={`#${id}`} key={id} className={`app-nav__item${route === id ? ' is-active' : ''}`} aria-current={route === id ? 'page' : undefined}><Icon /><span>{label}</span></a>)}</nav>
+        <div className="app-sidebar__footer"><SyncPill sync={sync} onClick={() => setRoute('profile')} /><a className="sidebar-docs-link" href={`${import.meta.env.BASE_URL}documentation/`}>Help</a></div>
       </aside>
       <main className="app-main">
-        {store.storageError && <div className="notice notice--warning" role="alert"><div><strong>Changes are not saved on this device.</strong><p>Keep this tab open. Free some browser storage, then retry, or export a backup of your current diary.</p><div className="data-actions"><button type="button" className="button button--secondary" onClick={store.retryPersistence} disabled={store.storageStatus === 'saving'}>{store.storageStatus === 'saving' ? 'Retrying…' : 'Retry saving'}</button><button type="button" className="button button--outline" onClick={() => downloadFile(`fare-backup-${toDateKey(new Date())}.json`, 'application/json', JSON.stringify(state, null, 2))}><Download /> Export backup</button></div></div></div>}
-        <header className="app-header"><div><span className="app-header__eyebrow">{formatDate(dateKey, { month: 'short', day: 'numeric' })}</span><h1 className="app-header__title">{routeMeta.label}</h1></div><div className="app-header__actions"><SyncPill sync={sync} onClick={() => setRoute('profile')} /><button type="button" className="button button--primary" onClick={() => openAdd()}><Plus /> Log food</button></div></header>
+        {store.storageError && <div className="notice notice--warning" role="alert"><div><strong>Your changes aren’t being saved.</strong><p>This browser is out of space or blocking storage. Keep this tab open and download a backup, then try again.</p><div className="data-actions"><button type="button" className="button button--secondary" onClick={store.retryPersistence} disabled={store.storageStatus === 'saving'}>{store.storageStatus === 'saving' ? 'Retrying…' : 'Try again'}</button><button type="button" className="button button--outline" onClick={() => downloadFile(`fare-backup-${toDateKey(new Date())}.json`, 'application/json', JSON.stringify(state, null, 2))}><Download /> Download backup</button></div></div></div>}
+        <header className="app-header"><div><h1 className="app-header__title">{routeMeta.label}</h1></div><div className="app-header__actions"><SyncPill sync={sync} onClick={() => setRoute('profile')} /><button type="button" className="button button--primary" onClick={() => openAdd()}><Plus /> Log food</button></div></header>
         {route === 'today' && <TodayView state={state} store={store} dateKey={dateKey} onDateChange={setDateKey} onAdd={openAdd} onEdit={setEditingEntry} onToast={notify} />}
         {route === 'history' && <HistoryView state={state} onSelectDate={(date) => { setDateKey(date); setRoute('today'); }} />}
         {route === 'insights' && <InsightsView state={state} onSelectDate={(date) => { setDateKey(date); setRoute('today'); }} />}
         {route === 'profile' && <ProfileView state={state} store={store} sync={sync} onToast={notify} />}
       </main>
-      <nav className="bottom-nav" aria-label="Fare views">{NAVIGATION.map(({ id, label, icon: Icon }) => <a href={`#${id}`} key={id} className={`bottom-nav__item${route === id ? ' is-active' : ''}`} aria-current={route === id ? 'page' : undefined}><Icon /><span>{label}</span></a>)}</nav>
+      <nav className="bottom-nav" aria-label="Pages">{NAVIGATION.map(({ id, label, icon: Icon }) => <a href={`#${id}`} key={id} className={`bottom-nav__item${route === id ? ' is-active' : ''}`} aria-current={route === id ? 'page' : undefined}><Icon /><span>{label}</span></a>)}</nav>
       <button type="button" className="floating-add" onClick={() => openAdd()} aria-label="Log food"><Plus /></button>
       <AddFoodSheet open={addOpen} onClose={() => setAddOpen(false)} state={state} store={store} dateKey={dateKey} defaultMealSlot={defaultMeal} onToast={notify} />
       <EntryEditor entry={editingEntry} store={store} onClose={() => setEditingEntry(null)} />
-      <Onboarding state={state} store={store} />
-      {sync.signingOut && <div className="blocking-scrim"><LoaderCircle className="spin" /><strong>Finishing sync before clearing this device…</strong></div>}
+      <Welcome state={state} store={store} />
+      {sync.signingOut && <div className="blocking-scrim"><LoaderCircle className="spin" /><strong>Saving your last changes…</strong></div>}
       {toast && <div className="toast-region"><Toast message={toast.message} actionLabel={toast.undo ? "Undo" : undefined} onAction={() => { toast.undo?.(); setToast(undefined); }} onDismiss={() => setToast(undefined)} /></div>}
     </div>
   );

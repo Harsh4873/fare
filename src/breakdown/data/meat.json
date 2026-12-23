@@ -1,0 +1,1062 @@
+{
+  "cava": [
+    {
+      "id": "cava-grilled-chicken",
+      "name": "Grilled Chicken",
+      "category": "Mains",
+      "servingLabel": "1 serving",
+      "servingGrams": 115,
+      "nutrition": {
+        "calories": 250,
+        "proteinG": 32,
+        "carbsG": 2,
+        "fatG": 12,
+        "saturatedFatG": 2.5,
+        "fiberG": 0,
+        "sugarG": 1,
+        "sodiumMg": 560
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "aliases": [
+        "chicken",
+        "grilled chicken breast"
+      ],
+      "restaurantId": "cava",
+      "sourceType": "restaurant-official",
+      "sourceName": "CAVA nutrition guide",
+      "sourceUrl": "https://cava.com/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "cava-harissa-honey-chicken",
+      "name": "Harissa Honey Chicken",
+      "category": "Mains",
+      "servingLabel": "1 serving",
+      "servingGrams": 120,
+      "nutrition": {
+        "calories": 230,
+        "proteinG": 27,
+        "carbsG": 12,
+        "fatG": 8,
+        "saturatedFatG": 1.5,
+        "fiberG": 0,
+        "sugarG": 10,
+        "sodiumMg": 640
+      },
+      "tags": [
+        "protein-main",
+        "spicy"
+      ],
+      "aliases": [
+        "harissa chicken",
+        "hot honey chicken"
+      ],
+      "restaurantId": "cava",
+      "sourceType": "restaurant-official",
+      "sourceName": "CAVA nutrition guide",
+      "sourceUrl": "https://cava.com/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "cava-grilled-steak",
+      "name": "Grilled Steak",
+      "category": "Mains",
+      "servingLabel": "1 serving",
+      "servingGrams": 110,
+      "nutrition": {
+        "calories": 250,
+        "proteinG": 25,
+        "carbsG": 2,
+        "fatG": 15,
+        "saturatedFatG": 6,
+        "fiberG": 0,
+        "sugarG": 0,
+        "sodiumMg": 620
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "aliases": [
+        "steak"
+      ],
+      "restaurantId": "cava",
+      "sourceType": "restaurant-official",
+      "sourceName": "CAVA nutrition guide",
+      "sourceUrl": "https://cava.com/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "cava-braised-lamb",
+      "name": "Braised Lamb",
+      "category": "Mains",
+      "servingLabel": "1 serving",
+      "servingGrams": 90,
+      "nutrition": {
+        "calories": 210,
+        "proteinG": 18,
+        "carbsG": 2,
+        "fatG": 14,
+        "saturatedFatG": 5,
+        "fiberG": 0,
+        "sugarG": 1,
+        "sodiumMg": 440
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "aliases": [
+        "lamb",
+        "braised lamb shoulder"
+      ],
+      "restaurantId": "cava",
+      "sourceType": "restaurant-official",
+      "sourceName": "CAVA nutrition guide",
+      "sourceUrl": "https://cava.com/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "cava-spicy-lamb-meatballs",
+      "name": "Spicy Lamb Meatballs",
+      "category": "Mains",
+      "servingLabel": "1 serving",
+      "servingGrams": 115,
+      "nutrition": {
+        "calories": 300,
+        "proteinG": 17,
+        "carbsG": 6,
+        "fatG": 23,
+        "saturatedFatG": 9,
+        "fiberG": 1,
+        "sugarG": 2,
+        "sodiumMg": 630
+      },
+      "tags": [
+        "protein-main",
+        "spicy"
+      ],
+      "aliases": [
+        "lamb meatballs",
+        "meatballs"
+      ],
+      "restaurantId": "cava",
+      "sourceType": "restaurant-official",
+      "sourceName": "CAVA nutrition guide",
+      "sourceUrl": "https://cava.com/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    }
+  ],
+  "chipotle": [
+    {
+      "id": "chipotle-chicken",
+      "name": "Chicken",
+      "category": "Proteins",
+      "servingLabel": "4 oz scoop",
+      "servingGrams": 113,
+      "nutrition": {
+        "calories": 180,
+        "proteinG": 32,
+        "carbsG": 0,
+        "fatG": 7,
+        "saturatedFatG": 3,
+        "fiberG": 0,
+        "sugarG": 0,
+        "sodiumMg": 310
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "aliases": [
+        "grilled chicken",
+        "adobo chicken"
+      ],
+      "restaurantId": "chipotle",
+      "sourceType": "restaurant-official",
+      "sourceName": "Chipotle nutrition information",
+      "sourceUrl": "https://www.chipotle.com/nutrition-calculator",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "chipotle-steak",
+      "name": "Steak",
+      "category": "Proteins",
+      "servingLabel": "4 oz scoop",
+      "servingGrams": 113,
+      "nutrition": {
+        "calories": 150,
+        "proteinG": 21,
+        "carbsG": 1,
+        "fatG": 6,
+        "saturatedFatG": 2.5,
+        "fiberG": 0,
+        "sugarG": 0,
+        "sodiumMg": 330
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "aliases": [
+        "grilled steak"
+      ],
+      "restaurantId": "chipotle",
+      "sourceType": "restaurant-official",
+      "sourceName": "Chipotle nutrition information",
+      "sourceUrl": "https://www.chipotle.com/nutrition-calculator",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "chipotle-barbacoa",
+      "name": "Barbacoa",
+      "category": "Proteins",
+      "servingLabel": "4 oz scoop",
+      "servingGrams": 113,
+      "nutrition": {
+        "calories": 170,
+        "proteinG": 24,
+        "carbsG": 2,
+        "fatG": 7,
+        "saturatedFatG": 2.5,
+        "fiberG": 1,
+        "sugarG": 0,
+        "sodiumMg": 530
+      },
+      "tags": [
+        "protein-main",
+        "spicy"
+      ],
+      "aliases": [
+        "shredded beef"
+      ],
+      "restaurantId": "chipotle",
+      "sourceType": "restaurant-official",
+      "sourceName": "Chipotle nutrition information",
+      "sourceUrl": "https://www.chipotle.com/nutrition-calculator",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "chipotle-carnitas",
+      "name": "Carnitas",
+      "category": "Proteins",
+      "servingLabel": "4 oz scoop",
+      "servingGrams": 113,
+      "nutrition": {
+        "calories": 210,
+        "proteinG": 23,
+        "carbsG": 0,
+        "fatG": 12,
+        "saturatedFatG": 4,
+        "fiberG": 0,
+        "sugarG": 0,
+        "sodiumMg": 450
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "aliases": [
+        "pork",
+        "shredded pork"
+      ],
+      "restaurantId": "chipotle",
+      "sourceType": "restaurant-official",
+      "sourceName": "Chipotle nutrition information",
+      "sourceUrl": "https://www.chipotle.com/nutrition-calculator",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    }
+  ],
+  "indian": [
+    {
+      "id": "indian-chicken-biryani",
+      "name": "Chicken Biryani",
+      "category": "Rice + Biryani",
+      "servingLabel": "1 plate",
+      "servingGrams": 325,
+      "nutrition": {
+        "calories": 600,
+        "proteinG": 30,
+        "carbsG": 68,
+        "fatG": 23,
+        "saturatedFatG": 7,
+        "fiberG": 4,
+        "sugarG": 4,
+        "sodiumMg": 1050
+      },
+      "tags": [
+        "grain",
+        "protein-main"
+      ],
+      "portionOptions": [
+        0.5,
+        1,
+        1.5
+      ],
+      "restaurantId": "indian",
+      "sourceType": "usda-generic",
+      "sourceName": "Typical Indian restaurant dish (USDA survey-based estimate)",
+      "sourceUrl": "https://fdc.nal.usda.gov/",
+      "confidence": "medium",
+      "lastVerified": "2026-08-10"
+    },
+    {
+      "id": "indian-lamb-biryani",
+      "name": "Lamb Biryani",
+      "category": "Rice + Biryani",
+      "servingLabel": "1 plate",
+      "servingGrams": 325,
+      "nutrition": {
+        "calories": 650,
+        "proteinG": 30,
+        "carbsG": 66,
+        "fatG": 29,
+        "saturatedFatG": 10,
+        "fiberG": 4,
+        "sugarG": 4,
+        "sodiumMg": 1080
+      },
+      "tags": [
+        "grain",
+        "protein-main"
+      ],
+      "aliases": [
+        "goat biryani",
+        "mutton biryani"
+      ],
+      "portionOptions": [
+        0.5,
+        1,
+        1.5
+      ],
+      "restaurantId": "indian",
+      "sourceType": "usda-generic",
+      "sourceName": "Typical Indian restaurant dish (USDA survey-based estimate)",
+      "sourceUrl": "https://fdc.nal.usda.gov/",
+      "confidence": "medium",
+      "lastVerified": "2026-08-10"
+    },
+    {
+      "id": "indian-butter-chicken",
+      "name": "Butter Chicken",
+      "category": "Entrees",
+      "servingLabel": "1 curry serving",
+      "servingGrams": 300,
+      "nutrition": {
+        "calories": 490,
+        "proteinG": 28,
+        "carbsG": 14,
+        "fatG": 36,
+        "saturatedFatG": 16,
+        "fiberG": 2,
+        "sugarG": 9,
+        "sodiumMg": 900
+      },
+      "tags": [
+        "protein-main",
+        "dairy"
+      ],
+      "aliases": [
+        "murgh makhani",
+        "chicken makhani"
+      ],
+      "portionOptions": [
+        0.5,
+        1,
+        1.5
+      ],
+      "restaurantId": "indian",
+      "sourceType": "usda-generic",
+      "sourceName": "Typical Indian restaurant dish (USDA survey-based estimate)",
+      "sourceUrl": "https://fdc.nal.usda.gov/",
+      "confidence": "medium",
+      "lastVerified": "2026-08-10"
+    },
+    {
+      "id": "indian-chicken-tikka-masala",
+      "name": "Chicken Tikka Masala",
+      "category": "Entrees",
+      "servingLabel": "1 curry serving",
+      "servingGrams": 300,
+      "nutrition": {
+        "calories": 460,
+        "proteinG": 30,
+        "carbsG": 15,
+        "fatG": 31,
+        "saturatedFatG": 13,
+        "fiberG": 2,
+        "sugarG": 10,
+        "sodiumMg": 950
+      },
+      "tags": [
+        "protein-main",
+        "dairy"
+      ],
+      "aliases": [
+        "tikka masala"
+      ],
+      "portionOptions": [
+        0.5,
+        1,
+        1.5
+      ],
+      "restaurantId": "indian",
+      "sourceType": "usda-generic",
+      "sourceName": "Typical Indian restaurant dish (USDA survey-based estimate)",
+      "sourceUrl": "https://fdc.nal.usda.gov/",
+      "confidence": "medium",
+      "lastVerified": "2026-08-10"
+    },
+    {
+      "id": "indian-chicken-curry",
+      "name": "Chicken Curry",
+      "category": "Entrees",
+      "servingLabel": "1 curry serving",
+      "servingGrams": 300,
+      "nutrition": {
+        "calories": 340,
+        "proteinG": 28,
+        "carbsG": 10,
+        "fatG": 21,
+        "saturatedFatG": 6,
+        "fiberG": 2,
+        "sugarG": 4,
+        "sodiumMg": 820
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "portionOptions": [
+        0.5,
+        1,
+        1.5
+      ],
+      "restaurantId": "indian",
+      "sourceType": "usda-generic",
+      "sourceName": "Typical Indian restaurant dish (USDA survey-based estimate)",
+      "sourceUrl": "https://fdc.nal.usda.gov/",
+      "confidence": "medium",
+      "lastVerified": "2026-08-10"
+    },
+    {
+      "id": "indian-chicken-saag",
+      "name": "Chicken Saag",
+      "category": "Entrees",
+      "servingLabel": "1 curry serving",
+      "servingGrams": 300,
+      "nutrition": {
+        "calories": 380,
+        "proteinG": 30,
+        "carbsG": 11,
+        "fatG": 24,
+        "saturatedFatG": 9,
+        "fiberG": 4,
+        "sugarG": 3,
+        "sodiumMg": 860
+      },
+      "tags": [
+        "protein-main",
+        "vegetable",
+        "dairy"
+      ],
+      "aliases": [
+        "saag chicken",
+        "palak chicken"
+      ],
+      "portionOptions": [
+        0.5,
+        1,
+        1.5
+      ],
+      "restaurantId": "indian",
+      "sourceType": "usda-generic",
+      "sourceName": "Typical Indian restaurant dish (USDA survey-based estimate)",
+      "sourceUrl": "https://fdc.nal.usda.gov/",
+      "confidence": "medium",
+      "lastVerified": "2026-08-10"
+    },
+    {
+      "id": "indian-lamb-rogan-josh",
+      "name": "Lamb Rogan Josh",
+      "category": "Entrees",
+      "servingLabel": "1 curry serving",
+      "servingGrams": 300,
+      "nutrition": {
+        "calories": 420,
+        "proteinG": 30,
+        "carbsG": 9,
+        "fatG": 29,
+        "saturatedFatG": 10,
+        "fiberG": 2,
+        "sugarG": 3,
+        "sodiumMg": 850
+      },
+      "tags": [
+        "protein-main",
+        "spicy"
+      ],
+      "aliases": [
+        "rogan josh"
+      ],
+      "portionOptions": [
+        0.5,
+        1,
+        1.5
+      ],
+      "restaurantId": "indian",
+      "sourceType": "usda-generic",
+      "sourceName": "Typical Indian restaurant dish (USDA survey-based estimate)",
+      "sourceUrl": "https://fdc.nal.usda.gov/",
+      "confidence": "medium",
+      "lastVerified": "2026-08-10"
+    },
+    {
+      "id": "indian-lamb-vindaloo",
+      "name": "Lamb Vindaloo",
+      "category": "Entrees",
+      "servingLabel": "1 curry serving",
+      "servingGrams": 300,
+      "nutrition": {
+        "calories": 400,
+        "proteinG": 28,
+        "carbsG": 12,
+        "fatG": 26,
+        "saturatedFatG": 9,
+        "fiberG": 2,
+        "sugarG": 4,
+        "sodiumMg": 900
+      },
+      "tags": [
+        "protein-main",
+        "spicy"
+      ],
+      "aliases": [
+        "vindaloo"
+      ],
+      "portionOptions": [
+        0.5,
+        1,
+        1.5
+      ],
+      "restaurantId": "indian",
+      "sourceType": "usda-generic",
+      "sourceName": "Typical Indian restaurant dish (USDA survey-based estimate)",
+      "sourceUrl": "https://fdc.nal.usda.gov/",
+      "confidence": "medium",
+      "lastVerified": "2026-08-10"
+    },
+    {
+      "id": "indian-tandoori-chicken",
+      "name": "Tandoori Chicken",
+      "category": "Tandoor + Grills",
+      "servingLabel": "Half chicken",
+      "servingGrams": 250,
+      "nutrition": {
+        "calories": 430,
+        "proteinG": 55,
+        "carbsG": 5,
+        "fatG": 21,
+        "saturatedFatG": 6,
+        "fiberG": 1,
+        "sugarG": 2,
+        "sodiumMg": 950
+      },
+      "tags": [
+        "protein-main",
+        "spicy"
+      ],
+      "portionOptions": [
+        0.5,
+        1,
+        1.5
+      ],
+      "restaurantId": "indian",
+      "sourceType": "usda-generic",
+      "sourceName": "Typical Indian restaurant dish (USDA survey-based estimate)",
+      "sourceUrl": "https://fdc.nal.usda.gov/",
+      "confidence": "medium",
+      "lastVerified": "2026-08-10"
+    },
+    {
+      "id": "indian-chicken-tikka",
+      "name": "Chicken Tikka",
+      "category": "Tandoor + Grills",
+      "servingLabel": "6 pieces",
+      "servingGrams": 200,
+      "nutrition": {
+        "calories": 320,
+        "proteinG": 45,
+        "carbsG": 6,
+        "fatG": 12,
+        "saturatedFatG": 4,
+        "fiberG": 1,
+        "sugarG": 3,
+        "sodiumMg": 880
+      },
+      "tags": [
+        "protein-main",
+        "spicy"
+      ],
+      "restaurantId": "indian",
+      "sourceType": "usda-generic",
+      "sourceName": "Typical Indian restaurant dish (USDA survey-based estimate)",
+      "sourceUrl": "https://fdc.nal.usda.gov/",
+      "confidence": "medium",
+      "lastVerified": "2026-08-10"
+    },
+    {
+      "id": "indian-seekh-kebab",
+      "name": "Seekh Kebab",
+      "category": "Tandoor + Grills",
+      "servingLabel": "2 skewers",
+      "servingGrams": 170,
+      "nutrition": {
+        "calories": 380,
+        "proteinG": 28,
+        "carbsG": 8,
+        "fatG": 26,
+        "saturatedFatG": 10,
+        "fiberG": 1,
+        "sugarG": 2,
+        "sodiumMg": 820
+      },
+      "tags": [
+        "protein-main",
+        "spicy"
+      ],
+      "aliases": [
+        "kebab",
+        "kabob"
+      ],
+      "restaurantId": "indian",
+      "sourceType": "usda-generic",
+      "sourceName": "Typical Indian restaurant dish (USDA survey-based estimate)",
+      "sourceUrl": "https://fdc.nal.usda.gov/",
+      "confidence": "medium",
+      "lastVerified": "2026-08-10"
+    },
+    {
+      "id": "indian-tandoori-shrimp",
+      "name": "Tandoori Shrimp",
+      "category": "Tandoor + Grills",
+      "servingLabel": "8 pieces",
+      "servingGrams": 180,
+      "nutrition": {
+        "calories": 220,
+        "proteinG": 34,
+        "carbsG": 5,
+        "fatG": 7,
+        "saturatedFatG": 2,
+        "fiberG": 0,
+        "sugarG": 2,
+        "sodiumMg": 900
+      },
+      "tags": [
+        "protein-main",
+        "spicy"
+      ],
+      "aliases": [
+        "tandoori prawns"
+      ],
+      "restaurantId": "indian",
+      "sourceType": "usda-generic",
+      "sourceName": "Typical Indian restaurant dish (USDA survey-based estimate)",
+      "sourceUrl": "https://fdc.nal.usda.gov/",
+      "confidence": "medium",
+      "lastVerified": "2026-08-10"
+    }
+  ],
+  "salata": [
+    {
+      "id": "salata-grilled-chicken",
+      "name": "Grilled Chicken",
+      "category": "Proteins",
+      "servingLabel": "1 scoop",
+      "servingGrams": 70,
+      "nutrition": {
+        "calories": 90,
+        "proteinG": 17,
+        "carbsG": 1,
+        "fatG": 2,
+        "saturatedFatG": 0.5,
+        "fiberG": 0,
+        "sugarG": 0,
+        "sodiumMg": 240
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "aliases": [
+        "chicken",
+        "grilled chicken breast"
+      ],
+      "restaurantId": "salata",
+      "sourceType": "restaurant-official",
+      "sourceName": "Salata nutrition guide",
+      "sourceUrl": "https://salata.com/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "salata-baja-chicken",
+      "name": "Baja Chicken",
+      "category": "Proteins",
+      "servingLabel": "1 scoop",
+      "servingGrams": 70,
+      "nutrition": {
+        "calories": 100,
+        "proteinG": 16,
+        "carbsG": 2,
+        "fatG": 3,
+        "saturatedFatG": 1,
+        "fiberG": 0,
+        "sugarG": 1,
+        "sodiumMg": 330
+      },
+      "tags": [
+        "protein-main",
+        "spicy"
+      ],
+      "aliases": [
+        "baja spiced chicken",
+        "spicy chicken"
+      ],
+      "restaurantId": "salata",
+      "sourceType": "restaurant-official",
+      "sourceName": "Salata nutrition guide",
+      "sourceUrl": "https://salata.com/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "salata-carne-asada-steak",
+      "name": "Carne Asada Steak",
+      "category": "Proteins",
+      "servingLabel": "1 scoop",
+      "servingGrams": 70,
+      "nutrition": {
+        "calories": 110,
+        "proteinG": 15,
+        "carbsG": 1,
+        "fatG": 5,
+        "saturatedFatG": 2,
+        "fiberG": 0,
+        "sugarG": 0,
+        "sodiumMg": 280
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "aliases": [
+        "steak",
+        "carne asada"
+      ],
+      "restaurantId": "salata",
+      "sourceType": "restaurant-official",
+      "sourceName": "Salata nutrition guide",
+      "sourceUrl": "https://salata.com/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "salata-grilled-shrimp",
+      "name": "Grilled Shrimp",
+      "category": "Proteins",
+      "servingLabel": "1 scoop",
+      "servingGrams": 60,
+      "nutrition": {
+        "calories": 60,
+        "proteinG": 11,
+        "carbsG": 1,
+        "fatG": 1,
+        "saturatedFatG": 0,
+        "fiberG": 0,
+        "sugarG": 0,
+        "sodiumMg": 330
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "aliases": [
+        "shrimp"
+      ],
+      "restaurantId": "salata",
+      "sourceType": "restaurant-official",
+      "sourceName": "Salata nutrition guide",
+      "sourceUrl": "https://salata.com/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "salata-baja-shrimp",
+      "name": "Baja Shrimp",
+      "category": "Proteins",
+      "servingLabel": "1 scoop",
+      "servingGrams": 60,
+      "nutrition": {
+        "calories": 70,
+        "proteinG": 11,
+        "carbsG": 2,
+        "fatG": 2,
+        "saturatedFatG": 0.5,
+        "fiberG": 0,
+        "sugarG": 1,
+        "sodiumMg": 390
+      },
+      "tags": [
+        "protein-main",
+        "spicy"
+      ],
+      "aliases": [
+        "spicy shrimp",
+        "baja spiced shrimp"
+      ],
+      "restaurantId": "salata",
+      "sourceType": "restaurant-official",
+      "sourceName": "Salata nutrition guide",
+      "sourceUrl": "https://salata.com/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "salata-caesar",
+      "name": "Caesar",
+      "category": "Dressings",
+      "servingLabel": "2 oz ladle",
+      "servingGrams": 57,
+      "nutrition": {
+        "calories": 210,
+        "proteinG": 1,
+        "carbsG": 2,
+        "fatG": 22,
+        "saturatedFatG": 3.5,
+        "fiberG": 0,
+        "sugarG": 1,
+        "sodiumMg": 400
+      },
+      "tags": [
+        "dressing",
+        "dairy"
+      ],
+      "aliases": [
+        "caesar dressing"
+      ],
+      "restaurantId": "salata",
+      "sourceType": "restaurant-official",
+      "sourceName": "Salata nutrition guide",
+      "sourceUrl": "https://salata.com/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    }
+  ],
+  "subway": [
+    {
+      "id": "subway-turkey-breast",
+      "name": "Turkey Breast",
+      "category": "Proteins",
+      "servingLabel": "6-inch portion",
+      "servingGrams": 57,
+      "nutrition": {
+        "calories": 50,
+        "proteinG": 9,
+        "carbsG": 2,
+        "fatG": 0.5,
+        "saturatedFatG": 0,
+        "fiberG": 0,
+        "sugarG": 1,
+        "sodiumMg": 570
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "aliases": [
+        "turkey"
+      ],
+      "restaurantId": "subway",
+      "sourceType": "restaurant-official",
+      "sourceName": "Subway nutrition information",
+      "sourceUrl": "https://www.subway.com/en-us/menunutrition/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "subway-ham",
+      "name": "Black Forest Ham",
+      "category": "Proteins",
+      "servingLabel": "6-inch portion",
+      "servingGrams": 57,
+      "nutrition": {
+        "calories": 60,
+        "proteinG": 9,
+        "carbsG": 2,
+        "fatG": 1.5,
+        "saturatedFatG": 0.5,
+        "fiberG": 0,
+        "sugarG": 1,
+        "sodiumMg": 480
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "aliases": [
+        "ham"
+      ],
+      "restaurantId": "subway",
+      "sourceType": "restaurant-official",
+      "sourceName": "Subway nutrition information",
+      "sourceUrl": "https://www.subway.com/en-us/menunutrition/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "subway-roast-beef",
+      "name": "Roast Beef",
+      "category": "Proteins",
+      "servingLabel": "6-inch portion",
+      "servingGrams": 71,
+      "nutrition": {
+        "calories": 80,
+        "proteinG": 13,
+        "carbsG": 1,
+        "fatG": 2,
+        "saturatedFatG": 1,
+        "fiberG": 0,
+        "sugarG": 0,
+        "sodiumMg": 510
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "restaurantId": "subway",
+      "sourceType": "restaurant-official",
+      "sourceName": "Subway nutrition information",
+      "sourceUrl": "https://www.subway.com/en-us/menunutrition/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "subway-rotisserie-chicken",
+      "name": "Rotisserie-Style Chicken",
+      "category": "Proteins",
+      "servingLabel": "6-inch portion",
+      "servingGrams": 71,
+      "nutrition": {
+        "calories": 90,
+        "proteinG": 16,
+        "carbsG": 1,
+        "fatG": 3,
+        "saturatedFatG": 1,
+        "fiberG": 0,
+        "sugarG": 0,
+        "sodiumMg": 280
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "aliases": [
+        "rotisserie chicken",
+        "chicken"
+      ],
+      "restaurantId": "subway",
+      "sourceType": "restaurant-official",
+      "sourceName": "Subway nutrition information",
+      "sourceUrl": "https://www.subway.com/en-us/menunutrition/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "subway-tuna",
+      "name": "Tuna",
+      "category": "Proteins",
+      "servingLabel": "6-inch portion",
+      "servingGrams": 74,
+      "nutrition": {
+        "calories": 250,
+        "proteinG": 10,
+        "carbsG": 1,
+        "fatG": 24,
+        "saturatedFatG": 3.5,
+        "fiberG": 0,
+        "sugarG": 0,
+        "sodiumMg": 270
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "aliases": [
+        "tuna salad"
+      ],
+      "restaurantId": "subway",
+      "sourceType": "restaurant-official",
+      "sourceName": "Subway nutrition information",
+      "sourceUrl": "https://www.subway.com/en-us/menunutrition/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "subway-steak",
+      "name": "Steak",
+      "category": "Proteins",
+      "servingLabel": "6-inch portion",
+      "servingGrams": 71,
+      "nutrition": {
+        "calories": 110,
+        "proteinG": 16,
+        "carbsG": 2,
+        "fatG": 4,
+        "saturatedFatG": 1.5,
+        "fiberG": 0,
+        "sugarG": 1,
+        "sodiumMg": 350
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "aliases": [
+        "shaved steak"
+      ],
+      "restaurantId": "subway",
+      "sourceType": "restaurant-official",
+      "sourceName": "Subway nutrition information",
+      "sourceUrl": "https://www.subway.com/en-us/menunutrition/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    },
+    {
+      "id": "subway-meatballs",
+      "name": "Meatballs in Marinara",
+      "category": "Proteins",
+      "servingLabel": "6-inch portion",
+      "servingGrams": 139,
+      "nutrition": {
+        "calories": 240,
+        "proteinG": 12,
+        "carbsG": 18,
+        "fatG": 13,
+        "saturatedFatG": 5,
+        "fiberG": 3,
+        "sugarG": 6,
+        "sodiumMg": 730
+      },
+      "tags": [
+        "protein-main"
+      ],
+      "aliases": [
+        "meatballs",
+        "meatball marinara"
+      ],
+      "restaurantId": "subway",
+      "sourceType": "restaurant-official",
+      "sourceName": "Subway nutrition information",
+      "sourceUrl": "https://www.subway.com/en-us/menunutrition/nutrition",
+      "confidence": "high",
+      "lastVerified": "2026-08-09"
+    }
+  ]
+}

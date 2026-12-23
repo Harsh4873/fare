@@ -3,7 +3,7 @@ import {
   minuteOfDayFromIso,
   weekdayOf,
 } from './dates';
-import { isOvoLactoFood } from './diet';
+import { textAllowed } from './diet-choice';
 import type {
   DateKey,
   FareState,
@@ -167,7 +167,7 @@ export function rankUsuals(
         parts.push(item.snapshot.name, item.snapshot.brand ?? '');
       }
     }
-    if (parts.some((part) => part.trim().length > 0 && !isOvoLactoFood(part))) continue;
+    if (parts.some((part) => part.trim().length > 0 && !textAllowed(part))) continue;
     const text = textScore(candidate, context.query ?? '');
     if (text === undefined) continue;
     const history = linkedEntries(state.entries, candidate, context.dateKey);

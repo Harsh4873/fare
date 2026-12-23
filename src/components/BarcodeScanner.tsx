@@ -48,7 +48,7 @@ export function BarcodeScanner({ open, onClose, onScan }: BarcodeScannerProps) {
             }
             if (error && !String(error.name).includes('NotFound')) {
               setStatus('error');
-              setMessage('The camera could not read that code. Hold it steady or type the digits instead.');
+              setMessage('Couldn’t read that. Hold it steady, or type the digits.');
             }
           },
         );
@@ -58,14 +58,14 @@ export function BarcodeScanner({ open, onClose, onScan }: BarcodeScannerProps) {
         }
         controlsRef.current = controls;
         setStatus('ready');
-        setMessage('Center the UPC or EAN barcode inside the frame.');
+        setMessage('Center the barcode in the frame.');
       } catch (error) {
         if (!active) return;
         setStatus('error');
         const denied = error instanceof DOMException && error.name === 'NotAllowedError';
         setMessage(denied
-          ? 'Camera access was denied. Allow it in Safari settings or enter the barcode manually.'
-          : 'The camera is unavailable here. Enter the barcode manually instead.');
+          ? 'The camera is blocked. Allow it in your browser’s settings, or type the digits.'
+          : 'No camera here. Type the digits instead.');
       }
     });
 
@@ -92,7 +92,7 @@ export function BarcodeScanner({ open, onClose, onScan }: BarcodeScannerProps) {
     const barcode = normalizeBarcode(manual);
     if (!barcode) {
       setStatus('error');
-      setMessage('Enter the 8–14 digits printed below the barcode.');
+      setMessage('Type the 8 to 14 digits under the barcode.');
       return;
     }
     onScan(barcode);

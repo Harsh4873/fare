@@ -2,437 +2,87 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cut">
-<title>Fare · Documentation</title>
-<meta name="description" content="A private, local-first calorie and macro diary that learns your usual foods and never rewrites a logged day.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help - Fare</title>
+<meta name="description" content="How to log food, set goals and back up your diary in Fare, and where the numbers come from.">
 <meta name="color-scheme" content="light dark">
-<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/fare/favicon.svg">
 <style>
-/* harsh.bet docs kit v1. One self-contained page per app; edit --accent per app. */
-:root{
-  --accent:#c04a1c;--accent-ink:var(--accent);
-  --bg:#f7f7f5;--panel:#ffffff;--panel-2:#f1f1ee;--ink:#17181b;--ink-2:#4a4d55;--ink-3:#7a7e88;
-  --line:#e3e3df;--code:#f3f2ee;--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.05);
-  --soft:color-mix(in oklab,var(--accent) 12%,transparent);
-  --soft-2:color-mix(in oklab,var(--accent) 22%,transparent);
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  --r:14px;
-}
-@media (prefers-color-scheme:dark){:root{--accent-ink:color-mix(in oklab,var(--accent) 50%,#fff);
-  --bg:#0e0f12;--panel:#16181d;--panel-2:#1c1f25;--ink:#eceef2;--ink-2:#b7bcc6;--ink-3:#868c98;
-  --line:#272b33;--code:#1b1e24;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
-}}
+:root{--bg:#fafafa;--text:#1a1c1e;--soft:#555b61;--line:#dfe2e5;--accent:#a83c08}
+@media (prefers-color-scheme:dark){:root{--bg:#131416;--text:#eceef0;--soft:#a9b0b7;--line:#2e3236;--accent:#ff9a6b}}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:hidden}
-a{color:var(--accent-ink);text-underline-offset:2px}
-a:hover{text-decoration-thickness:2px}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
-.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:9;background:var(--panel);padding:8px 12px}
-
-/* top bar */
-.bar{position:sticky;top:0;z-index:5;backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);
-  background:color-mix(in oklab,var(--bg) 82%,transparent);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
-.bar-in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 20px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:650;color:var(--ink);text-decoration:none;min-width:0}
-.dot{width:22px;height:22px;border-radius:7px;background:var(--accent);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);flex:none}
-.brand small{color:var(--ink-3);font-weight:500}
-.bar .sp{flex:1}
-.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);
-  background:var(--panel);color:var(--ink);text-decoration:none;font-size:14px;font-weight:550;white-space:nowrap}
-.btn:hover{border-color:var(--accent-ink)}
-.btn.primary{background:var(--accent);border-color:var(--accent-ink);color:#fff}
-
-/* hero */
-.hero{max-width:1180px;margin:0 auto;padding:44px 20px 8px}
-.eyebrow{display:inline-flex;gap:8px;align-items:center;font:600 12px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;
-  color:var(--accent-ink);background:var(--soft);padding:7px 10px;border-radius:999px}
-.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.05;letter-spacing:-.02em;margin:16px 0 10px}
-.hero p.lede{font-size:clamp(17px,2.2vw,20px);color:var(--ink-2);max-width:760px;margin:0}
-.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.chip{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink-2)}
-
-/* layout */
-.wrap{max-width:1180px;margin:0 auto;padding:24px 20px 80px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:48px}
-nav.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font-size:14px}
-nav.toc b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);margin-bottom:8px}
-nav.toc a{display:block;padding:6px 10px;border-left:2px solid var(--line);color:var(--ink-2);text-decoration:none}
-nav.toc a.on{color:var(--ink);border-left-color:var(--accent-ink);background:var(--soft);border-radius:0 8px 8px 0}
-nav.toc details summary{display:none}
-main{min-width:0}
-section{scroll-margin-top:80px;padding-top:8px;margin-bottom:56px}
-h2{font-size:clamp(24px,3.2vw,30px);letter-spacing:-.01em;margin:0 0 6px;display:flex;align-items:center;gap:10px}
-h2 .n{font:600 13px/1 var(--mono);color:var(--accent-ink);background:var(--soft);padding:6px 8px;border-radius:8px}
-h3{font-size:19px;margin:28px 0 8px}
-h4{font-size:15px;margin:18px 0 6px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em}
-.sub{color:var(--ink-2);margin:0 0 18px}
-p,li{color:var(--ink)}
-ul,ol{padding-left:22px}
-li+li{margin-top:4px}
-hr{border:0;border-top:1px solid var(--line);margin:28px 0}
-
-/* cards */
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:18px 0}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;box-shadow:var(--shadow)}
-.card h4{margin:0 0 6px;text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink)}
-.card p{margin:0;color:var(--ink-2);font-size:15px}
-.card .ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--soft);color:var(--accent-ink);margin-bottom:10px;font-size:18px}
-.stat{font:700 clamp(24px,3vw,30px)/1.1 var(--sans);letter-spacing:-.02em}
-.stat+small{color:var(--ink-3);font-size:13px}
-
-/* flow diagram */
-.flow{display:flex;align-items:stretch;gap:0;margin:20px 0;overflow-x:auto;padding-bottom:4px}
-.flow .step{flex:1 1 0;min-width:150px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;position:relative}
-.flow .step b{display:block;font-size:15px}
-.flow .step span{display:block;color:var(--ink-2);font-size:13.5px;margin-top:4px}
-.flow .step .k{font:600 11px/1 var(--mono);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;display:block}
-.flow .arrow{flex:0 0 28px;display:grid;place-items:center;color:var(--ink-3)}
-.flow .arrow::before{content:"→";font-size:20px}
-@media (max-width:760px){.flow{flex-direction:column}.flow .arrow{flex-basis:26px}.flow .arrow::before{content:"↓"}}
-
-/* callouts */
-.note{border:1px solid var(--soft-2);background:var(--soft);border-radius:var(--r);padding:14px 16px;margin:18px 0}
-.note.warn{border-color:color-mix(in oklab,#d97706 40%,transparent);background:color-mix(in oklab,#d97706 10%,transparent)}
-.note b:first-child{display:block;margin-bottom:2px}
-.note p{margin:4px 0 0}
-
-/* math */
-.eq{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:14px 16px;margin:14px 0;overflow-x:auto}
-.eq math{font-size:1.15em}
-.eq .cap{display:block;font-size:13px;color:var(--ink-3);margin-top:8px}
-math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",serif}
-
-/* tables */
-.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);margin:16px 0;background:var(--panel)}
-table{border-collapse:collapse;width:100%;font-size:14.5px}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);background:var(--panel-2)}
-tr:last-child td{border-bottom:0}
-td code,li code,p code{font:13.5px var(--mono);background:var(--code);padding:1px 5px;border-radius:5px;word-break:break-word}
-pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font:13px/1.55 var(--mono)}
-
-/* key-value + tags */
-dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;margin:14px 0}
-dl.kv dt{font-weight:600}
-dl.kv dd{margin:0;color:var(--ink-2)}
-@media (max-width:560px){dl.kv{grid-template-columns:1fr}dl.kv dd{margin-bottom:8px}}
-.tag{display:inline-block;font:600 12px/1 var(--sans);padding:5px 8px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink-2);margin:2px 4px 2px 0}
-.tag.a{background:var(--soft);border-color:var(--soft-2);color:var(--accent-ink)}
-
-/* numbered steps */
-ol.steps{list-style:none;padding:0;counter-reset:s;margin:16px 0}
-ol.steps>li{counter-increment:s;position:relative;padding:2px 0 14px 44px;margin:0}
-ol.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--accent-ink);font:700 13px/28px var(--sans);text-align:center}
-ol.steps>li::after{content:"";position:absolute;left:13.5px;top:32px;bottom:2px;width:1px;background:var(--line)}
-ol.steps>li:last-child::after{display:none}
-
-/* faq */
-details.faq{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
-details.faq summary{cursor:pointer;font-weight:600;list-style:none}
-details.faq summary::-webkit-details-marker{display:none}
-details.faq summary::after{content:"+";float:right;color:var(--ink-3)}
-details.faq[open] summary::after{content:"–"}
-figure{margin:18px 0}
-figure svg{max-width:100%;height:auto;display:block}
-figcaption{font-size:13px;color:var(--ink-3);margin-top:6px}
-
-footer{border-top:1px solid var(--line);color:var(--ink-3);font-size:14px}
-footer .in{max-width:1180px;margin:0 auto;padding:24px 20px calc(32px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
-
-/* phone */
-@media (max-width:900px){
-  .wrap{grid-template-columns:1fr;gap:12px;padding-top:12px}
-  nav.toc{position:static;max-height:none}
-  nav.toc details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
-  nav.toc details summary{display:block;cursor:pointer;font-weight:600}
-  nav.toc b{display:none}
-  nav.toc details[open] summary{margin-bottom:8px}
-  .hero{padding-top:28px}
-  .brand small{display:none}
-}
-@media print{.bar,nav.toc{display:none}.wrap{display:block}body{background:#fff}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,header,footer{max-width:680px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;padding-bottom:18px}
+header a{min-height:44px;display:inline-flex;align-items:center}
+a{color:var(--accent)}
+h1{margin:20px 0 8px;font-size:32px;line-height:1.2}
+h2{margin:36px 0 8px;font-size:20px;line-height:1.3}
+p{margin:0 0 12px}
+.intro{color:var(--soft);font-size:17px}
+ul{margin:0 0 12px;padding-left:22px}
+li{margin:0 0 6px}
+footer{margin-top:44px;padding-top:18px;padding-bottom:40px;border-top:1px solid var(--line);color:var(--soft);font-size:15px}
 </style>
 </head>
 <body>
-<a class="skip" href="#content">Skip to content</a>
-<header class="bar"><div class="bar-in">
-  <a class="brand" href="../"><span class="dot" aria-hidden="true"></span>Fare <small>Documentation</small></a>
-  <span class="sp"></span>
-  <a class="btn primary" href="../">Open Fare</a>
-</div></header>
-
-<div class="hero">
-  <span class="eyebrow">Documentation</span>
-  <h1>Fare</h1>
-  <p class="lede">A private, local-first calorie and macro diary that learns your usual foods and never rewrites a logged day.</p>
-  <div class="meta"><span class="chip">harsh.bet/fare</span><span class="chip">Updated December 11, 2026</span></div>
-</div>
-
-<div class="wrap">
-  <nav class="toc" aria-label="On this page"><details open><summary>Contents</summary><b>On this page</b>
-    <!-- TOC links are filled in by the script below from the section headings -->
-  </details></nav>
-  <main id="content">
-    <section id="overview">
-      <h2>Overview</h2>
-      <p class="sub">Fare is a calorie and macro diary that learns what you usually eat, keeps every logged day frozen exactly as you logged it, and works fully offline. Sign-in is optional and only adds private sync between devices.</p>
-      <div class="grid">
-        <div class="card"><div class="ico">🍽️</div><h4>Today</h4><p>A calorie ring, macro bars and five meal sections (breakfast, lunch, dinner, snacks, other) for the selected day.</p></div>
-        <div class="card"><div class="ico">⚡</div><h4>Usuals</h4><p>Foods you log often, ranked for this meal, weekday and time of day. Nothing to pin or curate.</p></div>
-        <div class="card"><div class="ico">🔎</div><h4>Search</h4><p>Your history, a bundled USDA catalog and restaurant menus as you type; brand and packaged-food databases on submit.</p></div>
-        <div class="card"><div class="ico">🧾</div><h4>Restaurants</h4><p>Curated menus for Salata, CAVA, Chipotle and Subway, a generic Indian menu and pantry staples.</p></div>
-        <div class="card"><div class="ico">📷</div><h4>Barcode</h4><p>Scan or type a UPC/EAN code to look the product up in Open Food Facts.</p></div>
-        <div class="card"><div class="ico">📈</div><h4>History and Insights</h4><p>Day list, 7 or 30 day averages, a calories-by-day chart, most repeated foods and meal contribution.</p></div>
-      </div>
-      <div class="grid">
-        <div class="card"><div class="stat">8</div><small>nutrients stored per entry: calories, protein, carbs, fat, saturated fat, fiber, sugar, sodium</small></div>
-        <div class="card"><div class="stat">3,520</div><small>USDA survey foods bundled with the app (no network needed)</small></div>
-        <div class="card"><div class="stat">169</div><small>curated restaurant items across 5 menus, plus 69 pantry staples</small></div>
-        <div class="card"><div class="stat">0</div><small>calorie or macro targets prescribed. You type your own.</small></div>
-      </div>
-      <div class="note"><b>Vegetarian catalog</b><p>Every food Fare offers passes an ovo-lacto filter: eggs, dairy and honey stay; meat, poultry, fish, shellfish and gelatin are removed. The same filter runs on the USDA data, restaurant menus, Open Food Facts and brand results, and on quick-add names.</p></div>
-    </section>
-
-    <section id="use">
-      <h2>How to use it</h2>
-      <p class="sub">The everyday loop is: open the sheet, pick a food, set the amount, done.</p>
-      <div class="flow">
-        <div class="step"><span class="k">Open</span><b>Log food</b><span>Header button, the floating + button, or “Add to …” under a meal.</span></div>
-        <div class="arrow"></div>
-        <div class="step"><span class="k">Pick</span><b>Choose a lane</b><span>Usuals, Search, Restaurants or Quick add. Scan a barcode from Search.</span></div>
-        <div class="arrow"></div>
-        <div class="step"><span class="k">Amount</span><b>Set servings</b><span>Drag the dial from ¼ to 6 servings in 0.05 steps; nutrition updates live.</span></div>
-        <div class="arrow"></div>
-        <div class="step"><span class="k">Save</span><b>Snapshot stored</b><span>The entry keeps its own copy of the nutrition, serving and source.</span></div>
-      </div>
-      <ol class="steps">
-        <li><b>Set your targets.</b> Open Profile and enter daily calories, protein, carbs, fat, fiber and sodium. The starter values (2,000 kcal, 150 g protein, 225 g carbs, 67 g fat, 30 g fiber, 2,300 mg sodium) are placeholders, not advice.</li>
-        <li><b>Log a few foods.</b> After a handful of entries, the Usuals lane starts ranking what you normally eat at this meal and time.</li>
-        <li><b>Repeat quickly.</b> “Copy yesterday” appears on a meal when yesterday had foods in that meal. The ••• menu on an entry offers Log again, Move to another meal, Edit portion or note, and Delete.</li>
-        <li><b>Review.</b> History shows the last three weeks plus every older logged day. Insights averages only the days you actually logged.</li>
-      </ol>
-      <h3>Phone tips</h3>
-      <ul>
-        <li>Swipe an entry left to delete it. A toast offers Undo for deletes, moves and repeats.</li>
-        <li>Tap the date in the toolbar to jump back to today; the arrows step one day at a time.</li>
-        <li>Fare is a PWA: add it to your home screen and it opens offline from its cached shell.</li>
-      </ul>
-    </section>
-
-    <section id="features">
-      <h2>Features in detail</h2>
-      <h3>Today</h3>
-      <p>The ring shows calories logged against your calorie target, switching to “over” when you pass it. Below it, bars show protein, carbs and fat; with <b>Show targets</b> on, fiber and sodium bars and target tracks appear too. Each meal section lists its entries in the order they were eaten, with a per-meal calorie total and a button to move the whole meal.</p>
-      <h3>The add-food sheet</h3>
-      <div class="tbl"><table>
-        <thead><tr><th>Lane</th><th>What it searches</th><th>When it hits the network</th></tr></thead>
-        <tbody>
-          <tr><td><b>Usuals</b></td><td>Your saved foods and meals, ranked by the Usuals score below.</td><td>Never.</td></tr>
-          <tr><td><b>Search</b> (typing)</td><td>Usuals, restaurant and pantry items, and the bundled USDA catalog, merged into one ranked list.</td><td>Never. Starts at 2 characters.</td></tr>
-          <tr><td><b>Search</b> (submit)</td><td>Adds FatSecret brand foods and Open Food Facts products.</td><td>Only when you press Search.</td></tr>
-          <tr><td><b>Barcode</b></td><td>Your own saved foods first, then the Open Food Facts product endpoint.</td><td>Only if the code is not already saved.</td></tr>
-          <tr><td><b>Restaurants</b></td><td>Pick a menu, then browse by category or filter it.</td><td>Never.</td></tr>
-          <tr><td><b>Quick add</b></td><td>Type a name, calories (required) and any of seven other nutrients.</td><td>Never.</td></tr>
-        </tbody>
-      </table></div>
-      <p>Before you log, each result shows its source, serving basis and a data-quality note, so you can compare it with a package label.</p>
-      <h3>History</h3>
-      <p>Lists the last 21 calendar days (empty ones shown as “Not logged”) and every older day that has entries. A date picker opens any day. Future dates are never listed.</p>
-      <h3>Insights</h3>
-      <ul>
-        <li><b>7 or 30 days</b>: average calories, protein, carbs, fat, fiber and sodium across logged days only.</li>
-        <li><b>This week</b>: the week containing today, starting Monday or Sunday (Profile setting).</li>
-        <li><b>Calories by day</b>: bars scaled to the larger of your target and your highest day; days over target are marked; tapping a bar opens that day.</li>
-        <li><b>Most repeated</b>: the top 6 foods by count in the range. <b>Meal contribution</b>: each meal’s share of calories.</li>
-      </ul>
-      <h3>Profile and data</h3>
-      <dl class="kv">
-        <dt>Targets</dt><dd>Six numbers you type. Fare never computes them for you.</dd>
-        <dt>Theme</dt><dd>System, light or dark.</dd>
-        <dt>Show targets</dt><dd>Hides or shows goal marks, fiber and sodium bars.</dd>
-        <dt>Week starts</dt><dd>Monday or Sunday, used by Insights.</dd>
-        <dt>Export JSON</dt><dd>The full state as <code>fare-backup-YYYY-MM-DD.json</code>.</dd>
-        <dt>Export CSV</dt><dd>One row per entry: date, meal, food, brand, servings, serving, calories, protein, carbs, fat, fiber, source.</dd>
-        <dt>Import backup</dt><dd>Replaces the current state after a confirm. Records missing from the file become synced deletions.</dd>
-        <dt>Reset Fare</dt><dd>Clears every food, meal and entry after a confirm.</dd>
-      </dl>
-    </section>
-
-    <section id="math">
-      <h2>How the numbers are computed</h2>
-      <p class="sub">All arithmetic is plain and deterministic. Negative or non-numeric nutrient values are treated as 0 before any sum.</p>
-      <h3>Entry and day totals</h3>
-      <p>An entry stores nutrition per serving <i>n</i> and the number of servings <i>s</i>. Its nutrition is the product, and a day (or meal) total is the sum over its non-deleted entries, for each of the eight nutrients <i>k</i>.</p>
-      <div class="eq"><math display="block"><mrow><msub><mi>N</mi><mi>k</mi></msub><mo>=</mo><mi>s</mi><mo>·</mo><msub><mi>n</mi><mi>k</mi></msub><mspace width="2em"/><msubsup><mi>T</mi><mi>k</mi><mtext>day</mtext></msubsup><mo>=</mo><munder><mo>∑</mo><mrow><mi>e</mi><mo>∈</mo><mtext>day</mtext></mrow></munder><msub><mi>N</mi><mrow><mi>e</mi><mo>,</mo><mi>k</mi></mrow></msub></mrow></math><span class="cap">src/nutrition.ts: scaleNutrition, addNutrition, summarizeDay</span></div>
-      <h3>Progress against a target</h3>
-      <p>For consumed <i>c</i> and target <i>t</i> (only when <i>t</i> &gt; 0):</p>
-      <div class="eq"><math display="block"><mrow><mtext>remaining</mtext><mo>=</mo><mo>max</mo><mo>(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo>−</mo><mi>c</mi><mo>)</mo><mspace width="1.5em"/><mtext>over</mtext><mo>=</mo><mo>max</mo><mo>(</mo><mn>0</mn><mo>,</mo><mi>c</mi><mo>−</mo><mi>t</mi><mo>)</mo><mspace width="1.5em"/><mtext>ratio</mtext><mo>=</mo><mfrac><mi>c</mi><mi>t</mi></mfrac></mrow></math><span class="cap">With no target set, all three are 0 and the ring just shows the logged total.</span></div>
-      <h3>Averages ignore unlogged days</h3>
-      <p>A blank day means “not logged”, not “ate nothing”. Averages divide by the number of days that have at least one entry, <i>L</i>, not by the length of the range.</p>
-      <div class="eq"><math display="block"><mrow><msub><mover><mi>T</mi><mo>‾</mo></mover><mi>k</mi></msub><mo>=</mo><mfrac><mn>1</mn><mi>L</mi></mfrac><munder><mo>∑</mo><mrow><mi>d</mi><mo>:</mo><mtext>logged</mtext></mrow></munder><msubsup><mi>T</mi><mi>k</mi><mi>d</mi></msubsup></mrow></math><span class="cap">Used by Insights and the weekly summary. When L = 0 the average is 0.</span></div>
-      <h3>Usuals score</h3>
-      <p>Each saved food or meal gets a score that is the sum of seven parts. <i>h</i> is how many times it was logged on or before the selected day, <i>a</i> is days since it was last logged, and <i>Δm</i> is the closest gap in minutes between a past log time and now, measured around the clock (so 23:50 and 00:10 are 20 minutes apart). A saved meal logged as several entries at once counts as one use.</p>
-      <div class="eq"><math display="block"><mrow><mi>S</mi><mo>=</mo><mtext>text</mtext><mo>+</mo><mtext>pinned</mtext><mo>+</mo><mo>min</mo><mo>(</mo><mn>24</mn><mo>,</mo><mn>6</mn><msub><mo>log</mo><mn>2</mn></msub><mo>(</mo><mi>h</mi><mo>+</mo><mn>1</mn><mo>)</mo><mo>)</mo><mo>+</mo><mo>max</mo><mo>(</mo><mn>0</mn><mo>,</mo><mn>18</mn><mo>−</mo><mn>0.6</mn><mi>a</mi><mo>)</mo><mo>+</mo><mn>10</mn><mfrac><msub><mi>h</mi><mtext>weekday</mtext></msub><mi>h</mi></mfrac><mo>+</mo><mn>14</mn><mfrac><msub><mi>h</mi><mtext>meal</mtext></msub><mi>h</mi></mfrac><mo>+</mo><mo>max</mo><mo>(</mo><mn>0</mn><mo>,</mo><mn>10</mn><mo>−</mo><mfrac><mrow><mi>Δ</mi><mi>m</mi></mrow><mn>18</mn></mfrac><mo>)</mo></mrow></math><span class="cap">src/memory.ts: rankUsuals. Ties break by most recent use, then name. The Usuals lane shows the top 10.</span></div>
-      <div class="tbl"><table>
-        <thead><tr><th>Part</th><th>Range</th><th>Meaning</th></tr></thead>
-        <tbody>
-          <tr><td>text</td><td>0–90</td><td>0 with no query. Exact name 90, exact alias 82, name prefix 72, alias prefix 65, name contains 55, brand contains 42, otherwise 35. Every query word must appear somewhere or the item is dropped.</td></tr>
-          <tr><td>pinned</td><td>0 or 24</td><td>Legacy flag kept in the data model; the current app has no pin control.</td></tr>
-          <tr><td>frequency</td><td>0–24</td><td>Grows with the log of use count, so the 50th use adds little over the 20th.</td></tr>
-          <tr><td>recency</td><td>0–18</td><td>Full credit today, fading to 0 after 30 days.</td></tr>
-          <tr><td>weekday</td><td>0–10</td><td>Share of past logs on the same weekday.</td></tr>
-          <tr><td>meal</td><td>0–14</td><td>Share of past logs in the meal you are adding to.</td></tr>
-          <tr><td>time</td><td>0–10</td><td>Full credit at the same minute, 0 when the nearest past log is 3 hours or more away.</td></tr>
-        </tbody>
-      </table></div>
-      <h3>Search ranking</h3>
-      <p>Typed search uses one relevance scale for every local source. The query is lower-cased, accents and punctuation removed, and stopwords (and, with, the, of…) and one-letter words dropped. For a name of length <i>ℓ</i> characters:</p>
-      <div class="eq"><math display="block"><mrow><mtext>score</mtext><mo>=</mo><mn>12</mn><mo>+</mo><mtext>match bonus</mtext><mo>−</mo><mn>18</mn><mo>·</mo><mtext>missed</mtext><mo>+</mo><mn>8</mn><mo>·</mo><mo>[</mo><mtext>prefix</mtext><mo>]</mo><mo>+</mo><mn>10</mn><mo>·</mo><mo>[</mo><mtext>brand</mtext><mo>]</mo><mo>+</mo><mo>max</mo><mo>(</mo><mn>0</mn><mo>,</mo><mn>28</mn><mo>−</mo><mn>0.35</mn><mi>ℓ</mi><mo>)</mo></mrow></math><span class="cap">src/food-catalog/search.ts: fieldScore. Match bonus is +80 for an exact name, +48 for a name prefix, +36 when the part before the first comma matches. Up to 2 words may be missed if at least one matched word has 3+ letters.</span></div>
-      <ul>
-        <li>The short-name bonus favors “Oatmeal” over a long survey description.</li>
-        <li>Restaurant items get +18 (official guides) and pantry staples +28 so curated items surface first. USDA rows that duplicate a menu item’s heading are hidden.</li>
-        <li>USDA “not specified” generic rows get +6; fast-food or restaurant-prepared USDA rows get −14 unless the query asks for pizza, mac, restaurant or fast food.</li>
-        <li>Your own foods get the same text score plus a habit bonus, capped at 55: frequency + recency + meal + pinned from the Usuals score. Results that share a barcode or source ID appear once.</li>
-      </ul>
-      <h3>Converting packaged-food data</h3>
-      <p>Open Food Facts reports energy in kcal or kJ and sodium in grams. Fare converts:</p>
-      <div class="eq"><math display="block"><mrow><mtext>kcal</mtext><mo>=</mo><mfrac><mtext>kJ</mtext><mn>4.184</mn></mfrac><mspace width="2em"/><mtext>sodium mg</mtext><mo>=</mo><mn>1000</mn><mo>×</mo><mtext>sodium g</mtext><mspace width="2em"/><msub><mi>n</mi><mtext>serving</mtext></msub><mo>=</mo><msub><mi>n</mi><mtext>100 g</mtext></msub><mo>×</mo><mfrac><mtext>serving grams</mtext><mn>100</mn></mfrac></mrow></math><span class="cap">Per-serving values are used when present; otherwise per-100 g values are scaled by the serving size, or shown per 100 g with a warning.</span></div>
-      <p>Each product gets a data-quality grade:</p>
-      <div class="tbl"><table>
-        <thead><tr><th>Grade</th><th>Rule</th></tr></thead>
-        <tbody>
-          <tr><td><span class="tag a">verified</span></td><td>Open Food Facts marks nutrition facts completed and calories, protein, carbs and fat are all present.</td></tr>
-          <tr><td><span class="tag a">complete</span></td><td>All four core values present and the record’s completeness is at least 0.7.</td></tr>
-          <tr><td><span class="tag">partial</span></td><td>Some nutrition is present.</td></tr>
-          <tr><td><span class="tag">insufficient</span></td><td>No usable nutrition. Hidden when at least 4 results with nutrition exist.</td></tr>
-        </tbody>
-      </table></div>
-      <p>Packaged results are sorted by <code>24 × completeness</code>, +36 when every query word is in the name or brand, +10 for a name prefix, +28/+20/+6 for verified/complete/partial, +12 when a real serving size exists, and −40 for an unnamed product.</p>
-    </section>
-
-    <section id="sources">
-      <h2>Where food data comes from</h2>
-      <div class="tbl"><table>
-        <thead><tr><th>Source</th><th>What it supplies</th><th>How it is fetched</th></tr></thead>
-        <tbody>
-          <tr><td><b>USDA FoodData Central</b> (FNDDS 2021–2023, public domain)</td><td>3,520 survey foods with typical portions, all ovo-lacto.</td><td>Bundled as <code>src/food-catalog/usda-foods.json</code>, built offline by <code>scripts/build-usda-catalog.py</code>. Loaded in the background the first time the add-food sheet opens. The browser never calls the USDA API.</td></tr>
-          <tr><td><b>Restaurant menus</b></td><td>Salata 47, CAVA 36, Chipotle 22, Subway 32 items transcribed from each chain’s published nutrition guide; a generic Indian menu of 32 typical-portion estimates that names no restaurant.</td><td>Static TypeScript in <code>src/breakdown/data/</code>. Each item records its source and the date it was last checked (August 2026).</td></tr>
-          <tr><td><b>Pantry staples</b></td><td>69 USDA-derived basics (rice, oats, eggs, paneer…).</td><td>Static, same folder.</td></tr>
-          <tr><td><b>Open Food Facts</b></td><td>Packaged products by name or barcode (community data).</td><td>Live: <code>/cgi/search.pl</code> on submit and <code>/api/v3.6/product/&lt;code&gt;.json</code> for barcodes. Limited to 10 searches and 15 product lookups per minute; searches cached 15 minutes, products 24 hours.</td></tr>
-          <tr><td><b>FatSecret</b></td><td>Brand foods: calories, protein, carbs and fat per listed serving.</td><td>Live on submit through a Firebase Cloud Function that signs requests with OAuth 1.0, so no API keys ship in the page. Needs sign-in. Cached 10 minutes.</td></tr>
-        </tbody>
-      </table></div>
-      <div class="note warn"><b>When a source fails</b><p>Brand search simply disappears when you are signed out or the proxy is unavailable. If Open Food Facts errors, the sheet says some online matches are unavailable and local results stay. An unknown barcode switches you to Quick add. Nothing you already logged depends on these services.</p></div>
-      <p>Products that are not ovo-lacto are dropped, including when only the ingredient list, category or allergen tags reveal it. Product images are not displayed.</p>
-    </section>
-
-    <section id="architecture">
-      <h2>How it works</h2>
-      <div class="flow">
-        <div class="step"><span class="k">UI</span><b>React 18 + Vite</b><span>Hash routes: #today, #history, #insights, #profile.</span></div>
-        <div class="arrow"></div>
-        <div class="step"><span class="k">State</span><b>One FareState</b><span>Profile, targets, settings, foods, meals, entries.</span></div>
-        <div class="arrow"></div>
-        <div class="step"><span class="k">Device</span><b>localStorage + IndexedDB</b><span>Written in order on every change.</span></div>
-        <div class="arrow"></div>
-        <div class="step"><span class="k">Optional</span><b>Firestore</b><span>Per-record documents, merged last-write-wins.</span></div>
-      </div>
-      <h3>Immutable history</h3>
-      <p>Every diary entry holds a frozen <b>snapshot</b>: name, brand, serving, servings, nutrition per serving, total nutrition and provenance (source, external ID, URL, fetch time, data quality and warnings). Editing a saved food, or an upstream database changing, never rewrites a past day. Editing an entry only rescales its own snapshot.</p>
-      <h3>Local storage</h3>
-      <dl class="kv">
-        <dt><code>fare-state-v1</code></dt><dd>localStorage copy of the whole state, written synchronously.</dd>
-        <dt><code>fare-local</code></dt><dd>IndexedDB database holding the same state, written in a queue so saves stay in order.</dd>
-        <dt><code>fare-recovery-…</code></dt><dd>A copy of unreadable stored data, kept before it is replaced.</dd>
-      </dl>
-      <p>If both writes fail, a banner says changes are not saved and offers Retry and Export backup.</p>
-      <h3>Sync and conflict rules</h3>
-      <p>Signed in, foods, meals and entries are individual Firestore documents; profile, targets and settings are single documents. Two copies of a record merge like this:</p>
-      <ol class="steps">
-        <li>A deleted copy (tombstone) always wins over a live one, so an offline device can’t bring a deletion back.</li>
-        <li>Otherwise the later <code>updatedAt</code> wins.</li>
-        <li>On an exact tie, the copy whose canonical JSON sorts higher wins, so every device picks the same result.</li>
-      </ol>
-      <p>Local edits are stamped just after the newest time the device has seen, never earlier than its own clock, so a device with a fast clock can’t win every conflict forever. A repair write the server rejects is not retried identically; others back off from 2 seconds up to 5 minutes, at most 6 tries.</p>
-      <div class="note"><b>Why deletes stay in the data</b><p>Deleted records remain as <code>deleted: true</code> tombstones and are hidden from the UI. The shared security rules refuse any update that clears a tombstone.</p></div>
-    </section>
-
-    <section id="privacy">
-      <h2>Data and privacy</h2>
-      <div class="grid">
-        <div class="card"><div class="ico">💾</div><h4>Signed out</h4><p>Everything stays in this browser. Nothing about your diary leaves the device.</p></div>
-        <div class="card"><div class="ico">🔐</div><h4>Signed in</h4><p>Google sign-in. Only provisioned accounts resolve to the owner’s private workspace; any other account fails closed.</p></div>
-        <div class="card"><div class="ico">🌐</div><h4>What is sent</h4><p>Only the text you submit to brand or packaged search, and scanned barcodes, go to those services.</p></div>
-        <div class="card"><div class="ico">🧹</div><h4>Sign out</h4><p>Waits for pending writes, then clears this app’s local copy and its Firestore cache.</p></div>
-      </div>
-      <p>Fare is a tracking tool, not medical or nutrition advice. Targets are always yours to set.</p>
-    </section>
-
-    <section id="dev">
-      <h2>Deploy and development</h2>
-      <dl class="kv">
-        <dt>Stack</dt><dd>React 18, TypeScript, Vite 6, Firebase 12, ZXing for barcodes, Vitest.</dd>
-        <dt>Base path</dt><dd><code>/fare/</code> for Vite, the manifest, the service worker scope and icons.</dd>
-        <dt>Tests</dt><dd>24 unit test files plus a Firestore rules test that runs in the emulator.</dd>
-        <dt>Cloud Function</dt><dd><code>functions/</code>: the brand-search proxy, deployed separately with Firebase secrets.</dd>
-      </dl>
-      <pre>npm ci
-npm test            # unit tests
-npm run test:rules  # Firestore rules in the emulator (needs Java + Firebase CLI)
-npm run typecheck
-npm run build       # writes dist/</pre>
-      <div class="flow">
-        <div class="step"><span class="k">1</span><b>Push to main</b><span>Or run the workflow manually.</span></div>
-        <div class="arrow"></div>
-        <div class="step"><span class="k">2</span><b>Test and build</b><span>Unit tests, rules tests, typecheck, build.</span></div>
-        <div class="arrow"></div>
-        <div class="step"><span class="k">3</span><b>Validate</b><span>Checks icons, manifest paths, PNG sizes, and that no API key names ship.</span></div>
-        <div class="arrow"></div>
-        <div class="step"><span class="k">4</span><b>GitHub Pages</b><span>Served at harsh.bet/fare/.</span></div>
-      </div>
-      <p>The service worker caches the app shell (network first for pages, so updates arrive on the next online load). Security rules are shared across the owner’s private apps and are deployed separately, not by this workflow.</p>
-    </section>
-
-    <section id="limits">
-      <h2>Limits and FAQ</h2>
-      <ul>
-        <li>Restaurant values are point-in-time transcriptions; chains change recipes. The Indian menu is an estimate, not a named restaurant.</li>
-        <li>FatSecret results carry no fiber, sugar, saturated fat or sodium, and brand search only works when signed in.</li>
-        <li>Open Food Facts is community data and may be incomplete. Compare with the label.</li>
-        <li>The catalog is vegetarian only; non-vegetarian foods can’t be searched or quick-added by name.</li>
-        <li>The <code>src/breakdown/</code> folder also contains a meal-analysis and swap-suggestion engine that the current app does not show; only its menu data is used.</li>
-      </ul>
-      <details class="faq"><summary>Why does an old day not change after I fix a food?</summary><p>By design. Past entries keep their own snapshot. Edit the entry itself to change that day.</p></details>
-      <details class="faq"><summary>Why is my weekly average higher than I expected?</summary><p>Unlogged days are left out of the average, not counted as zero.</p></details>
-      <details class="faq"><summary>Can I use Fare without an account?</summary><p>Yes. Everything works signed out; export JSON regularly if you want a backup.</p></details>
-    </section>
-  </main>
-</div>
-
-<footer><div class="in">
-  <span>Fare · harsh.bet</span>
-  <a href="../">Back to Fare</a>
-  <a href="https://github.com/Harsh4873/fare">Source on GitHub</a>
-</div></footer>
-
-<script>
-(function(){
-  var nav=document.querySelector('nav.toc details'),secs=[].slice.call(document.querySelectorAll('main section[id]'));
-  secs.forEach(function(s,i){
-    var h=s.querySelector('h2');if(!h)return;
-    if(!h.querySelector('.n')){var n=document.createElement('span');n.className='n';n.textContent=String(i+1).padStart(2,'0');h.prepend(n)}
-    var a=document.createElement('a');a.href='#'+s.id;a.textContent=h.textContent.replace(/^\d+/,'').trim();nav.appendChild(a);
-  });
-  if(matchMedia('(max-width:900px)').matches)nav.open=false;
-  nav.addEventListener('click',function(e){if(e.target.tagName==='A'&&matchMedia('(max-width:900px)').matches)nav.open=false});
-  var links=[].slice.call(nav.querySelectorAll('a'));
-  if('IntersectionObserver' in window){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(l){l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id)})}})},{rootMargin:'-20% 0px -70% 0px'});
-    secs.forEach(function(s){io.observe(s)});
-  }
-})();
-</script>
+<header><a href="/fare/">Back to Fare</a></header>
+<main>
+<h1>Using Fare</h1>
+<p class="intro">Fare is a calorie and macro diary that runs in your browser. No account needed.</p>
+<section id="log-food">
+<h2>Log food</h2>
+<ul>
+<li>Tap <strong>Add to breakfast</strong> (or any meal), search for a food, and tap <strong>Add</strong>.</li>
+<li>Set the number of servings or type the weight in grams. The calories update as you go.</li>
+<li><strong>Menus</strong> has Chipotle, CAVA, Subway, Salata and an Indian menu.</li>
+<li>For packaged foods, scan the barcode or tap <strong>Search packaged foods</strong>.</li>
+<li>If you already know the calories, use the <strong>Calories</strong> tab.</li>
+<li><strong>Usuals</strong> fills up with the foods you log most, for that meal and time of day.</li>
+</ul>
+</section>
+<section id="change-your-diary">
+<h2>Change your diary</h2>
+<ul>
+<li>Tap a food to change its amount or add a note.</li>
+<li>Tap ••• to move it to another meal, log it again or delete it. On a phone you can also swipe it left.</li>
+<li><strong>Copy yesterday</strong> appears on a meal when you logged it the day before.</li>
+<li>Use the arrows to go to another day, or open <strong>History</strong>.</li>
+</ul>
+</section>
+<section id="goals">
+<h2>Goals</h2>
+<ul>
+<li>Goals start at the FDA daily values used on food labels: 2,000 calories, 50 g protein, 275 g carbs, 78 g fat, 28 g fiber and 2,300 mg sodium. They aren’t advice for you in particular.</li>
+<li>Change them in <strong>Settings</strong>, or turn off <strong>Show goals</strong> to log without a target.</li>
+</ul>
+</section>
+<section id="where-the-numbers-come-from">
+<h2>Where the numbers come from</h2>
+<ul>
+<li>Everyday foods come from <a href="https://fdc.nal.usda.gov/">USDA FoodData Central</a> and are typical portions.</li>
+<li>Chain menus come from each restaurant’s nutrition guide. The month they were checked is shown on the menu. The Indian menu is an estimate.</li>
+<li>Packaged foods come from <a href="https://world.openfoodfacts.org/">Open Food Facts</a>, which anyone can edit. Compare them with the label.</li>
+<li>Open <strong>Where this comes from</strong> on any food to see its source.</li>
+<li>A food you’ve logged keeps the numbers it had that day, even if the source changes later.</li>
+</ul>
+</section>
+<section id="vegetarian-foods-only">
+<h2>Vegetarian foods only</h2>
+<ul>
+<li>This switch in <strong>Settings</strong> hides meat, fish and gelatin from search and menus. Eggs and dairy stay. Anything you’ve already logged stays in your diary.</li>
+</ul>
+</section>
+<section id="keep-your-diary-safe">
+<h2>Keep your diary safe</h2>
+<ul>
+<li>Your diary is saved in this browser. It works offline, but it doesn’t follow you to another device, and clearing the browser’s data deletes it.</li>
+<li><strong>Download backup</strong> in Settings saves everything to a file. <strong>Restore backup</strong> replaces what’s in the browser with that file.</li>
+<li><strong>Export to spreadsheet</strong> gives you every entry as a CSV file.</li>
+<li>Syncing between devices is only set up for the site owner.</li>
+</ul>
+</section>
+</main>
+<footer><a href="https://github.com/Harsh4873/fare">Source code</a></footer>
 </body>
 </html>

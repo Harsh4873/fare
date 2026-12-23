@@ -1,4 +1,4 @@
-import { isOvoLactoFood } from './diet';
+import { textAllowed, vegetarianOnly } from './diet-choice';
 import type {
   Nutrition,
   NutritionDataQuality,
@@ -388,10 +388,11 @@ export function normalizeOpenFoodFactsProduct(
   });
 }
 
-/** Drops products that are not ovo-lacto, including when only the ingredient list says so. */
+/** With vegetarian foods only, drops products that aren't, even when only the ingredient list says so. */
 export function openFoodFactsRecordAllowed(raw: unknown): boolean {
   const product = asRecord(raw);
   if (!product) return false;
+  if (!vegetarianOnly()) return true;
   const analysis = stringArray(product.ingredients_analysis_tags);
   if (analysis.some((tag) => tag.includes('non-vegetarian'))) return false;
   const labeled = [
@@ -399,7 +400,7 @@ export function openFoodFactsRecordAllowed(raw: unknown): boolean {
     text(product.generic_name),
     brandName(product.brands),
   ];
-  if (labeled.some((field) => field && !isOvoLactoFood(field))) return false;
+  if (labeled.some((field) => field && !textAllowed(field))) return false;
   const ingredients = [
     text(product.ingredients_text),
     text(product.ingredients_text_en),
@@ -407,7 +408,7 @@ export function openFoodFactsRecordAllowed(raw: unknown): boolean {
     ...stringArray(product.categories_tags).map(stripLanguageTag),
     ...stringArray(product.allergens_tags).map(stripLanguageTag),
   ];
-  return ingredients.every((field) => !field || isOvoLactoFood(field, { honorAllowMarkers: false }));
+  return ingredients.every((field) => !field || textAllowed(field, { honorAllowMarkers: false }));
 }
 
 function responseProducts(value: unknown): unknown[] {

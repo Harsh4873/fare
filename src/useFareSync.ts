@@ -79,17 +79,17 @@ function makeTabId() {
 
 function friendlySyncError(error: unknown) {
   const code = typeof error === 'object' && error && 'code' in error ? String(error.code) : '';
-  if (code.includes('popup-closed-by-user')) return 'Sign-in was cancelled. Your local nutrition log is unchanged.';
+  if (code.includes('popup-closed-by-user')) return 'Sign-in was cancelled. Nothing changed.';
   if (code.includes('popup-blocked')) return 'Allow the Google sign-in window, then try again.';
-  if (code.includes('permission-denied')) return 'Fare could not reach its private cloud record. Your local log is still safe.';
-  if (code.includes('unavailable') || !navigator.onLine) return 'You are offline. Changes stay on this device and will sync after reconnection.';
-  return error instanceof Error ? error.message : 'Fare could not finish syncing. Your local data is still safe.';
+  if (code.includes('permission-denied')) return 'Sync is only set up for the site owner’s account. Your diary is still saved here.';
+  if (code.includes('unavailable') || !navigator.onLine) return 'You’re offline. Changes are saved here and sync when you’re back.';
+  return error instanceof Error ? error.message : 'Sync didn’t finish. Your diary is still saved here.';
 }
 
 function accountProblemMessage(problem: SyncAccountProblem): string {
   if (problem === 'missing-email') return 'Use a Google account with an email address to sync Fare.';
   if (problem === 'unverified-email') return 'Use a verified Google account to sync Fare.';
-  return 'Fare syncs only sessions signed in with Google. Sign in again with the Google button.';
+  return 'Sign in with Google to sync.';
 }
 
 async function describeAccountProblem(user: User): Promise<string | null> {
@@ -225,7 +225,7 @@ export function useFareSync(store: FareStore): FareSync {
       if (disposed) return;
       if (!navigator.onLine) {
         setStatus('offline');
-        setMessage('Changes are saved here and will sync automatically when this device reconnects.');
+        setMessage('You’re offline. Changes are saved here and sync when you’re back.');
       } else if (activeUid && pendingWriteCount > 0) {
         setStatus('syncing');
         setMessage(undefined);
@@ -439,13 +439,13 @@ export function useFareSync(store: FareStore): FareSync {
 
         if (!navigator.onLine || fromCache) {
           setStatus('offline');
-          setMessage('Showing the latest nutrition record available on this device.');
+          setMessage('You’re offline, so this may not be the latest.');
         } else if (currentHasPendingWrites) {
           setStatus('syncing');
           setMessage(undefined);
         } else if (repairScheduler.hasAbandonedRepairs()) {
           setStatus('action-needed');
-          setMessage('Fare stopped retrying a change the cloud refused. Your local log is safe. Sign out and back in if this keeps showing.');
+          setMessage('One change couldn’t be synced. It’s still saved here. If this keeps showing, sign out and back in.');
         } else {
           markSynced();
         }
@@ -629,8 +629,8 @@ export function useFareSync(store: FareStore): FareSync {
         blockedAccountMessageRef.current = null;
         setStatus(reason ? 'action-needed' : navigator.onLine ? 'signed-out' : 'offline');
         setMessage(reason ?? (navigator.onLine
-          ? 'Sign in once on this device to turn on automatic sync.'
-          : 'You are offline. Local calorie tracking is still available.'));
+          ? undefined
+          : 'You’re offline. Your diary still saves on this device.'));
         return;
       }
 
@@ -652,7 +652,7 @@ export function useFareSync(store: FareStore): FareSync {
         void bootstrap();
       } else {
         setStatus('signed-out');
-        setMessage('Sign in once on this device to turn on automatic sync.');
+        setMessage(undefined);
       }
     }
 
@@ -679,7 +679,7 @@ export function useFareSync(store: FareStore): FareSync {
     setStatus(navigator.onLine ? 'syncing' : 'offline');
     setMessage(undefined);
     if (!navigator.onLine) {
-      setMessage('Connect to the internet for the one-time Google sign-in.');
+      setMessage('Connect to the internet to sign in.');
       return;
     }
     try {
@@ -701,19 +701,19 @@ export function useFareSync(store: FareStore): FareSync {
     if (!activeUserRef.current) return;
     if (!navigator.onLine) {
       setStatus('action-needed');
-      setMessage('Reconnect before signing out so Fare can confirm every pending change reached the cloud.');
+      setMessage('Connect to the internet before signing out so nothing is lost.');
       return;
     }
     if (await otherTabsOpenRef.current()) {
       setStatus('action-needed');
-      setMessage('Close other open Fare tabs, then sign out again so every local cache can be removed safely.');
+      setMessage('Close your other Fare tabs, then sign out again.');
       return;
     }
     // This ref closes the mutation-listener race synchronously; the signingOut
     // scrim blocks user edits as soon as React commits this event.
     mutationsPausedRef.current = true;
     setStatus('syncing');
-    setMessage('Finishing pending writes before removing this device’s copy…');
+    setMessage('Saving your last changes…');
     setSigningOut(true);
     let cleanupStarted = false;
     try {
@@ -727,7 +727,7 @@ export function useFareSync(store: FareStore): FareSync {
           await Promise.race([
             drained,
             new Promise<never>((_, reject) => window.setTimeout(
-              () => reject(new Error('Sync is taking longer than expected. Keep this tab open and try sign-out again after it shows Synced.')),
+              () => reject(new Error('Sync is slow right now. Keep this tab open and sign out once it says Synced.')),
               20_000,
             )),
           ]);

@@ -1,7 +1,7 @@
 {
   "name": "Fare: calories and macros",
   "short_name": "Fare",
-  "description": "Track calories and macros by food, restaurant or barcode. Works offline, with optional Google sync.",
+  "description": "A calorie and macro diary with USDA foods, restaurant menus and a barcode scanner.",
   "id": "/fare/",
   "start_url": "/fare/",
   "scope": "/fare/",

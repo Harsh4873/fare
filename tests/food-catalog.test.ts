@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { restaurantById } from '../src/breakdown/data';
 import { isOvoLactoFood, isOvoLactoUsdaRecord } from '../src/diet';
+import { chooseFoods } from '../src/diet-choice';
 import {
   headingName,
   searchLocalCatalog,
@@ -27,7 +29,20 @@ describe('USDA catalog search', () => {
     expect(chicken.length).toBeGreaterThan(0);
     expect(chicken.every((item) => isOvoLactoFood(item.name))).toBe(true);
     expect(chicken.every((item) => /\b(meatless|vegetarian|vegan|plant based)\b/i.test(item.name))).toBe(true);
-    expect(records.every((record) => isOvoLactoUsdaRecord(record))).toBe(true);
+    expect(chicken.every((item) => isOvoLactoUsdaRecord({ name: item.name }))).toBe(true);
+  });
+
+  it('includes meat and fish once someone asks for every food', () => {
+    chooseFoods('any');
+    try {
+      expect(searchUsdaRecords(records, 'chicken breast', 8)[0]?.name).toMatch(/^chicken breast/i);
+      expect(searchLocalCatalog('chipotle chicken', { usda: records }).menus.some((item) => item.id === 'chipotle-chicken')).toBe(true);
+      expect(restaurantById('subway')?.items.some((item) => item.id === 'subway-turkey-breast')).toBe(true);
+    } finally {
+      chooseFoods('vegetarian');
+    }
+    expect(restaurantById('subway')?.items.some((item) => item.id === 'subway-turkey-breast')).toBe(false);
+    expect(searchLocalCatalog('chipotle chicken', { usda: records }).menus.some((item) => item.id === 'chipotle-chicken')).toBe(false);
   });
 
   it('keeps pantry banana ahead of the USDA raw banana duplicate', () => {
@@ -56,7 +71,7 @@ describe('USDA catalog search', () => {
     const { menus, usda } = searchLocalCatalog('dominos pizza', { usda: records });
     const pizza = [...menus, ...usda].find((entry) => /pizza/i.test(entry.name));
     expect(pizza).toBeDefined();
-    expect(pizza?.brand).not.toMatch(/domino/i);
+    expect(pizza?.brand ?? '').not.toMatch(/domino/i);
   });
 
   it('finds cheese pizza for Costco-style queries without claiming Costco', () => {

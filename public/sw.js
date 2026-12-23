@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'fare-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v3`;
+const CACHE_NAME = `${CACHE_PREFIX}v4`;
 
 function referencedAssetPaths(html, pageUrl) {
   const keep = new Set();

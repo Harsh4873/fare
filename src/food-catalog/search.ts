@@ -1,6 +1,6 @@
 import { allFoods, restaurantById } from '../breakdown/data';
 import type { BreakdownFood } from '../breakdown/types';
-import { isOvoLactoFood, isOvoLactoUsdaRecord } from '../diet';
+import { textAllowed, usdaAllowed } from '../diet-choice';
 import type { Nutrition, NutritionDataQuality, NutritionProvenance } from '../model';
 import type { CatalogFood, UsdaFoodRecord } from './types';
 
@@ -12,7 +12,7 @@ let usdaLoad: Promise<readonly UsdaFoodRecord[]> | undefined;
 export async function loadUsdaCatalog(): Promise<readonly UsdaFoodRecord[]> {
   if (usdaRecords) return usdaRecords;
   usdaLoad ??= import('./usda-foods.json').then((module) => {
-    usdaRecords = (module.default as UsdaFoodRecord[]).filter((record) => isOvoLactoUsdaRecord(record));
+    usdaRecords = module.default as UsdaFoodRecord[];
     return usdaRecords;
   });
   return usdaLoad;
@@ -89,7 +89,7 @@ function nutritionFromRecord(record: UsdaFoodRecord): Nutrition {
 }
 
 function visibleCategory(category: string): string | undefined {
-  return isOvoLactoFood(category) ? category : undefined;
+  return textAllowed(category) ? category : undefined;
 }
 
 export function usdaRecordToCatalog(record: UsdaFoodRecord): CatalogFood {
@@ -97,11 +97,11 @@ export function usdaRecordToCatalog(record: UsdaFoodRecord): CatalogFood {
   return {
     id: `usda:${record.id}`,
     name: record.name,
-    brand: 'USDA',
     serving: {
       quantity: record.quantity,
       unit: record.unit,
-      label: record.label,
+      // USDA writes "NS as to size" when nobody said which size.
+      label: record.label.replace(/,?\s*NS as to [^,)]*/gi, '').trim() || record.label,
     },
     nutritionPerServing: nutritionFromRecord(record),
     provenance: {
@@ -111,7 +111,7 @@ export function usdaRecordToCatalog(record: UsdaFoodRecord): CatalogFood {
       sourceUrl: `${USDA_SOURCE}food-details/${record.id}/nutrients`,
       dataQuality: 'complete',
       warnings: [
-        'USDA survey food for a typical portion, not a package label. Slide the amount to match what you ate.',
+        'A typical portion from USDA survey data. Change the amount to match what you ate.',
       ],
     },
     categories: category ? [category] : [],
@@ -134,13 +134,13 @@ export function menuFoodToCatalog(food: BreakdownFood): CatalogFood {
     sourceUrl: food.sourceUrl,
     dataQuality: qualityFor(food.confidence),
     warnings: official
-      ? [`From the published ${restaurant?.name ?? 'restaurant'} nutrition guide.`]
-      : ['Typical portion from USDA-derived pantry data. Slide the amount to match your plate.'],
+      ? [`From ${restaurant?.name ?? 'the restaurant'}’s nutrition guide.`]
+      : ['A typical portion from USDA data. Change the amount to match what you ate.'],
   };
   return {
     id: food.id,
     name: food.name,
-    brand: restaurant?.name ?? (official ? undefined : 'Pantry'),
+    brand: restaurant?.name ?? undefined,
     serving: {
       quantity: food.servingGrams && food.servingGrams > 0 ? food.servingGrams : 1,
       unit: food.servingGrams && food.servingGrams > 0 ? 'g' : 'serving',
@@ -160,10 +160,10 @@ export function searchUsdaRecords(
   limit = 12,
 ): CatalogFood[] {
   const scored = records.flatMap((record) => {
-    if (!isOvoLactoUsdaRecord(record)) return [];
+    if (!usdaAllowed(record)) return [];
     const aliases = [
       ...(record.originalName ? [record.originalName] : []),
-      ...(isOvoLactoFood(record.category) ? [record.category] : []),
+      ...(textAllowed(record.category) ? [record.category] : []),
     ];
     let score = fieldScore(record.name, '', aliases, query);
     if (score === undefined) return [];
@@ -182,7 +182,7 @@ export function searchUsdaRecords(
 
 export function searchMenuFoods(query: string, limit = 8): CatalogFood[] {
   const scored = allFoods().flatMap((food) => {
-    if (!isOvoLactoFood([food.name, ...(food.aliases ?? [])].join(' '))) return [];
+    if (!textAllowed([food.name, ...(food.aliases ?? [])].join(' '))) return [];
     const restaurant = restaurantById(food.restaurantId);
     const score = fieldScore(food.name, restaurant?.name ?? '', food.aliases ?? [], query);
     if (score === undefined) return [];

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isDateKey, minuteOfDay } from './dates';
-import { isOvoLactoFood, isOvoLactoLabeledFood } from './diet';
+import { foodChoiceMade, labelAllowed, textAllowed } from './diet-choice';
 import {
   createId,
   createNutritionSnapshot,
@@ -297,12 +297,12 @@ function parseEntry(value: unknown): FoodEntry {
 }
 
 function foodRecordAllowed(food: { name: string; brand?: string; aliases?: readonly string[] }): boolean {
-  return isOvoLactoLabeledFood(food.name, food.brand)
-    && (food.aliases ?? []).every((alias) => isOvoLactoFood(alias));
+  return labelAllowed(food.name, food.brand)
+    && (food.aliases ?? []).every((alias) => textAllowed(alias));
 }
 
 function snapshotAllowed(snapshot: { name: string; brand?: string }): boolean {
-  return isOvoLactoLabeledFood(snapshot.name, snapshot.brand);
+  return labelAllowed(snapshot.name, snapshot.brand);
 }
 
 export function parseFareState(value: unknown): FareState {
@@ -344,9 +344,10 @@ export function parseFareState(value: unknown): FareState {
       updatedAt: timestamp(settings.updatedAt, 'settings updatedAt'),
     },
     // Drop live meat, fish, and gelatin records. Tombstones stay so a deletion can still sync.
-    foods: raw.foods.map(parseFood).filter((food) => food.deleted || foodRecordAllowed(food)),
-    meals: raw.meals.map(parseMeal).filter((meal) => meal.deleted || meal.items.every((item) => snapshotAllowed(item.snapshot))),
-    entries: raw.entries.map(parseEntry).filter((entry) => entry.deleted || snapshotAllowed(entry.snapshot)),
+    // Once someone has picked which foods to see, everything they logged stays.
+    foods: raw.foods.map(parseFood).filter((food) => food.deleted || foodChoiceMade() || foodRecordAllowed(food)),
+    meals: raw.meals.map(parseMeal).filter((meal) => meal.deleted || foodChoiceMade() || meal.items.every((item) => snapshotAllowed(item.snapshot))),
+    entries: raw.entries.map(parseEntry).filter((entry) => entry.deleted || foodChoiceMade() || snapshotAllowed(entry.snapshot)),
   };
 }
 

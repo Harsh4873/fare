@@ -7,6 +7,7 @@
  */
 
 import { isOvoLactoFood } from '../../diet';
+import { vegetarianOnly } from '../../diet-choice';
 import { createId } from '../../model';
 import type {
   BreakdownFood,
@@ -20,6 +21,7 @@ import { GENERIC_FOODS as GENERIC_FOOD_SOURCE, DISH_TEMPLATES as DISH_TEMPLATE_S
 import { INDIAN } from './indian';
 import { SALATA } from './salata';
 import { SUBWAY } from './subway';
+import MEAT_AND_FISH from './meat.json';
 
 function foodText(food: Pick<BreakdownFood, 'name' | 'aliases'>): string {
   return [food.name, ...(food.aliases ?? [])].join(' ');
@@ -46,22 +48,51 @@ export const RESTAURANTS: readonly Restaurant[] = [
   items: restaurant.items.filter(offerFood),
 }));
 
-const foodIndex = new Map<string, BreakdownFood>();
-for (const restaurant of RESTAURANTS) {
-  for (const item of restaurant.items) foodIndex.set(item.id, item);
+const ALL_RESTAURANTS: readonly Restaurant[] = [SALATA, CAVA, CHIPOTLE, SUBWAY, INDIAN].map((restaurant) => ({
+  ...restaurant,
+  items: [
+    ...((MEAT_AND_FISH as unknown as Record<string, BreakdownFood[]>)[restaurant.id] ?? []),
+    ...restaurant.items,
+  ],
+}));
+
+/** The menus to offer, with meat and fish unless the person asked for vegetarian foods only. */
+export function restaurants(): readonly Restaurant[] {
+  return vegetarianOnly() ? RESTAURANTS : ALL_RESTAURANTS;
 }
-for (const item of GENERIC_FOODS) foodIndex.set(item.id, item);
+
+export function stapleFoods(): readonly BreakdownFood[] {
+  return vegetarianOnly() ? GENERIC_FOODS : GENERIC_FOOD_SOURCE;
+}
+
+function indexFoods(menus: readonly Restaurant[], staples: readonly BreakdownFood[]) {
+  const index = new Map<string, BreakdownFood>();
+  for (const restaurant of menus) {
+    for (const item of restaurant.items) index.set(item.id, item);
+  }
+  for (const item of staples) index.set(item.id, item);
+  return index;
+}
+
+const vegetarianIndex = indexFoods(RESTAURANTS, GENERIC_FOODS);
+let fullIndex: Map<string, BreakdownFood> | undefined;
+
+function foodIndex(): Map<string, BreakdownFood> {
+  if (vegetarianOnly()) return vegetarianIndex;
+  fullIndex ??= indexFoods(ALL_RESTAURANTS, GENERIC_FOOD_SOURCE);
+  return fullIndex;
+}
 
 export function restaurantById(id: string | undefined): Restaurant | undefined {
-  return RESTAURANTS.find((restaurant) => restaurant.id === id);
+  return restaurants().find((restaurant) => restaurant.id === id);
 }
 
 export function foodById(id: string): BreakdownFood | undefined {
-  return foodIndex.get(id);
+  return foodIndex().get(id);
 }
 
 export function allFoods(): readonly BreakdownFood[] {
-  return [...foodIndex.values()];
+  return [...foodIndex().values()];
 }
 
 /**

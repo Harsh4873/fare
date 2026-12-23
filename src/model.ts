@@ -236,7 +236,7 @@ export function createNutritionSnapshot(
   });
 }
 
-/** Neutral starter values; onboarding should personalize them before guidance. */
+/** Starts at the FDA daily values printed on food labels, until someone sets their own. */
 export function createStarterState(
   now: IsoDateTime = new Date().toISOString(),
 ): FareState {
@@ -249,10 +249,10 @@ export function createStarterState(
     },
     targets: {
       calories: 2_000,
-      proteinG: 150,
-      carbsG: 225,
-      fatG: 67,
-      fiberG: 30,
+      proteinG: 50,
+      carbsG: 275,
+      fatG: 78,
+      fiberG: 28,
       sodiumMg: 2_300,
       updatedAt: now,
     },
