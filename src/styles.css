@@ -344,30 +344,8 @@ p {
 /* Brand and reusable surfaces */
 
 .brand-mark {
-  display: inline-grid;
+  display: block;
   flex: 0 0 auto;
-  place-items: center;
-}
-
-.brand-mark svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-
-.brand-mark__rim { fill: var(--oat-100); }
-.brand-mark__plate,
-.brand-mark__dividers,
-.brand-mark__hub { fill: var(--espresso-800); }
-.brand-mark__calories { fill: var(--tangerine); }
-.brand-mark__protein { fill: var(--cobalt); }
-.brand-mark__carbs { fill: var(--amber); }
-.brand-mark__fat { fill: var(--violet); }
-.brand-mark__dividers {
-  fill: none;
-  stroke: var(--espresso-800);
-  stroke-linecap: round;
-  stroke-width: 2.8;
 }
 
 .panel {

@@ -685,7 +685,7 @@ export default function App() {
   const resolvedTheme = state?.settings.theme === 'system' || !state ? systemTheme : state.settings.theme;
   useEffect(() => {
     document.documentElement.dataset.theme = resolvedTheme;
-    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content', resolvedTheme === 'light' ? '#f6efe2' : '#171510');
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute('content', resolvedTheme === 'light' ? '#f7f7f6' : '#171410');
   }, [resolvedTheme]);
 
   useEffect(() => {

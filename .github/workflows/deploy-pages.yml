@@ -65,7 +65,7 @@ jobs:
         run: |
           set -euo pipefail
           test -f dist/index.html
-          test -f dist/favicon.svg
+          test -f dist/favicon.png
           test -f dist/apple-touch-icon.png
           test -f dist/social-card.png
           test -f dist/manifest.webmanifest
@@ -78,10 +78,10 @@ jobs:
           grep -Fq 'src="/fare/assets/' dist/index.html
           grep -Fq 'href="/fare/assets/' dist/index.html
           grep -Fq 'href="/fare/manifest.webmanifest"' dist/index.html
-          grep -Fq 'href="/fare/favicon.svg"' dist/index.html
-          grep -Fq 'href="/fare/apple-touch-icon.png"' dist/index.html
+          grep -Fq 'href="/fare/favicon.png"' dist/index.html
+          grep -Fq 'href="/fare/apple-touch-icon.png?v=2"' dist/index.html
           grep -Fq 'href="https://harsh.bet/fare/"' dist/index.html
-          grep -Fq 'self.registration.scope' dist/sw.js
+          grep -Fq "const APP = '/fare/'" dist/sw.js
           grep -R -Fq 'sw.js' dist/assets
           if grep -R -F 'FATSECRET_CONSUMER_KEY' dist; then
             echo 'FatSecret consumer key name must not ship in the Pages artifact.' >&2

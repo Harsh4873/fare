@@ -16,45 +16,15 @@ export function cx(...values: Array<string | false | null | undefined>): string 
   return values.filter(Boolean).join(' ');
 }
 
-interface BrandMarkProps extends Omit<HTMLAttributes<HTMLSpanElement>, 'children'> {
-  size?: number;
-  decorative?: boolean;
-}
-
-export function BrandMark({
-  size = 38,
-  decorative = false,
-  className,
-  style,
-  ...props
-}: BrandMarkProps) {
+export function BrandMark({ size = 38, decorative = false }: { size?: number; decorative?: boolean }) {
   return (
-    <span
-      className={cx('brand-mark', className)}
-      style={{ width: size, height: size, ...style }}
-      {...props}
-    >
-      <svg
-        viewBox="0 0 64 64"
-        role={decorative ? undefined : 'img'}
-        aria-hidden={decorative || undefined}
-        aria-label={decorative ? undefined : 'Fare'}
-      >
-        <circle cx="32" cy="32" r="30" className="brand-mark__rim" />
-        <circle cx="32" cy="32" r="25.5" className="brand-mark__plate" />
-        <path d="M32 32 19.3 10A25.4 25.4 0 0 1 57.4 32Z" className="brand-mark__calories" />
-        <path d="M32 32h25.4a25.4 25.4 0 0 1-12.7 22Z" className="brand-mark__protein" />
-        <path d="M32 32 44.7 54a25.4 25.4 0 0 1-25.4 0Z" className="brand-mark__carbs" />
-        <path d="M32 32 19.3 54a25.4 25.4 0 0 1 0-44Z" className="brand-mark__fat" />
-        <g className="brand-mark__dividers">
-          <path d="M32 32 19.3 10" />
-          <path d="M32 32h25.4" />
-          <path d="M32 32 44.7 54" />
-          <path d="M32 32 19.3 54" />
-        </g>
-        <circle cx="32" cy="32" r="4" className="brand-mark__hub" />
-      </svg>
-    </span>
+    <img
+      className="brand-mark"
+      src={`${import.meta.env.BASE_URL}icon-192.png`}
+      alt={decorative ? '' : 'Fare'}
+      width={size}
+      height={size}
+    />
   );
 }
 
